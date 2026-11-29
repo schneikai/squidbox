@@ -1,4 +1,4 @@
-import { CONTACT_HANDLES, CONTACT_LIMITS, type ContactHandleField } from '@squidbox/shared';
+import { CONTACT_HANDLES, CONTACT_LIMITS, type ContactHandleField, parseHandle } from '@squidbox/shared';
 
 import DuplicateDot from './DuplicateDot';
 import FillMark from './FillMark';
@@ -39,8 +39,8 @@ export type HandleFieldProps = {
 /**
  * One of a contact's handles (or its phone number) as a row of a card: the label on the left, the
  * text on the right, and while it holds one a 44 pt button at the end: for a handle a ⋯ with Open on
- * the network (openContactLinkAsync) and Copy link (the profile link of `@maya`, a saved link as it
- * is: handleLink), for the phone number one that opens a WhatsApp chat. `field` is the contact field it edits (xHandle, …, phoneNumber, or the
+ * the network (openContactLinkAsync), Copy handle (`@maya`, unless it holds a link that is no profile)
+ * and Copy link (the profile link of `@maya`, a saved link as it is: handleLink), for the phone number one that opens a WhatsApp chat. `field` is the contact field it edits (xHandle, …, phoneNumber, or the
  * name in the New contact sheet): a handle takes no automatic capitals or corrections, the phone
  * number the phone pad. `isFilled` marks a value filled in for the user with the sparkle (FillMark);
  * `isDuplicate` one another contact has too (an amber dot).
@@ -62,6 +62,8 @@ export default function HandleField({
   // The handle's link: none for the phone number, the name, or only `@`s.
   const handleField = isPhone || isName ? null : field;
   const link = handleField && handleLink(handleField, value);
+  // The profile's handle, for Copy handle: none for a link that is no profile.
+  const handle = handleField && parseHandle(value, handleField).handle;
 
   return (
     <LabelledInputRow
@@ -100,7 +102,8 @@ export default function HandleField({
               icon="external-link"
               onPress={() => openContactLinkAsync(handleField, value)}
             />
-            <MenuOption label="Copy link" icon="copy" onPress={() => copy(link)} />
+            {handle && <MenuOption label="Copy handle" icon="mention" onPress={() => copy(`@${handle}`)} />}
+            <MenuOption label="Copy link" icon="link" onPress={() => copy(link)} />
           </MenuButton>
         </IconSlotContext.Provider>
       )}
