@@ -1,3 +1,4 @@
+import { canonicalHandle } from '@squidbox/shared';
 import type { ReactNode } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
@@ -9,7 +10,8 @@ import Divider from '@/components/Divider';
 
 /**
  * A contact form's card of handles and phone number (HANDLE_FIELDS), one HandleField row each, from
- * the `draft` and `onChange(field, text)`. `children` go first (the New contact sheet's name);
+ * the `draft` and `onChange(field, text)`. Leaving a handle's row writes it the way it is stored
+ * (canonicalHandle: a pasted `onlyfans.com/maya` shows as `@maya`). `children` go first (the New contact sheet's name);
  * `fieldProps(field)` adds a row's marks (isFilled, isDuplicate); `isOpenable` the open buttons.
  */
 type HandleFieldsCardProps = {
@@ -42,7 +44,12 @@ export default function HandleFieldsCard({
             label={label}
             value={draft[field]}
             onChangeText={(text) => onChange(field, text)}
-            onBlur={onBlur}
+            onBlur={(event) => {
+              const text = draft[field];
+              if (field !== 'phoneNumber' && canonicalHandle(text, field) !== text)
+                onChange(field, canonicalHandle(text, field));
+              onBlur?.(event);
+            }}
             placeholder={placeholder}
             isOpenable={isOpenable}
             {...fieldProps?.(field)}

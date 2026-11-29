@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { handleKey, parseHandle } from '@squidbox/shared';
+import { canonicalHandle, handleKey, parseHandle } from '@squidbox/shared';
 
 describe('parseHandle and handleKey', () => {
   it('a handle keeps its case and loses only its @s and spaces', () => {
@@ -85,5 +85,20 @@ describe('parseHandle and handleKey', () => {
       expect(parseHandle(text)).toEqual({ kind: 'empty', handle: null });
       expect(handleKey(text)).toBe('');
     }
+  });
+
+  it.each([
+    ['maya', 'onlyFansHandle', '@maya'],
+    [' @@Maya ', 'onlyFansHandle', '@Maya'],
+    ['https://onlyfans.com/maya/', 'onlyFansHandle', '@maya'],
+    ['www.onlyfans.com/maya?ref=x', 'onlyFansHandle', '@maya'],
+    ['http://justfor.fans/MayaL', 'jffHandle', '@MayaL'],
+    ['onlyfans.com/123456/maya', 'onlyFansHandle', 'onlyfans.com/123456/maya'],
+    [' linktr.ee/maya ', 'onlyFansHandle', 'linktr.ee/maya'],
+    ['instagram.com/maya', 'xHandle', 'instagram.com/maya'],
+    ['@', 'jffHandle', ''],
+    ['Maya L', 'xHandle', 'Maya L'],
+  ])('a handle is stored one way, any other link as typed: %s', (text, field, stored) => {
+    expect(canonicalHandle(text, field as 'xHandle')).toBe(stored);
   });
 });

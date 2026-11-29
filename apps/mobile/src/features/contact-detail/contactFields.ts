@@ -51,14 +51,14 @@ export function contactDraft(contact?: Partial<ContactRecord> | null): ContactDr
 }
 
 /**
- * The fields a form stores (contactDraft's, as typed): the name trimmed, each handle as typed,
- * trimmed, the phone number and notes trimmed, each place's parts trimmed; empty rows as null, empty
+ * The fields a form stores (contactDraft's, as typed): the name trimmed, each handle written the
+ * one way (storedHandle), the phone number and notes trimmed, each place's parts trimmed; empty rows as null, empty
  * places left out.
  */
 export function storedContactFields(draft: ContactDraft): ContactFormFields {
   return {
     name: draft.name.trim(),
-    ...handlesOf((field) => storedHandle(draft[field])),
+    ...handlesOf((field) => storedHandle(draft[field], field)),
     phoneNumber: draft.phoneNumber.trim() || null,
     places: draft.places.map(storedPlace).filter((place): place is ContactPlace => place !== null),
     notes: noteText(draft.notes),

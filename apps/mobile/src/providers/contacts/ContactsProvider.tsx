@@ -86,7 +86,7 @@ export default function ContactsProvider({ children }: ContactsProviderProps) {
         return { contact, avatarError };
       },
       setContactHandle: async (id, field, typed) => {
-        const handle = storedHandle(typed);
+        const handle = storedHandle(typed, field);
         if (handle) await written((tx) => contacts.update(tx, id, { [field]: handle }));
       },
       toggleFavoriteContact: (id) => written((tx) => contacts.toggleFavorite(tx, id)),

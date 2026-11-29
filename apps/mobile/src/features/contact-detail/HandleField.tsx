@@ -1,4 +1,4 @@
-import { CONTACT_HANDLES, CONTACT_LIMITS } from '@squidbox/shared';
+import { CONTACT_HANDLES, CONTACT_LIMITS, type ContactHandleField } from '@squidbox/shared';
 
 import DuplicateDot from './DuplicateDot';
 import FillMark from './FillMark';
@@ -9,16 +9,15 @@ import openContactLinkAsync from './openContactLinkAsync';
 
 import Button from '@/components/Button';
 import IconSlotContext from '@/components/IconSlotContext';
+import MenuButton from '@/components/MenuButton';
 import type { TextInputProps } from '@/components/TextInput';
+import MenuOption from '@/components/popup-menu-options/MenuOption';
 import RowMark from '@/features/contact-detail/RowMark';
+import useCopyText from '@/hooks/useCopyText';
 
-const OPEN_LABELS = {
-  ...(Object.fromEntries(CONTACT_HANDLES.map(({ field, label }) => [field, `Open on ${label}`])) as Record<
-    HandleFormField,
-    string
-  >),
-  phoneNumber: 'Message on WhatsApp',
-};
+const OPEN_LABELS = Object.fromEntries(
+  CONTACT_HANDLES.map(({ field, label }) => [field, `Open on ${label}`]),
+) as Record<ContactHandleField, string>;
 // The longest text each field takes (the synced schema's limits; a handle as typed or pasted).
 const MAX_LENGTHS: Partial<Record<HandleFormField | 'name', number>> = {
   name: CONTACT_LIMITS.name,
@@ -39,8 +38,9 @@ export type HandleFieldProps = {
 
 /**
  * One of a contact's handles (or its phone number) as a row of a card: the label on the left, the
- * text on the right, and while it holds one a 44 pt button that opens it where it lives
- * (openContactLinkAsync). `field` is the contact field it edits (xHandle, …, phoneNumber, or the
+ * text on the right, and while it holds one a 44 pt button at the end: for a handle a ⋯ with Open on
+ * the network (openContactLinkAsync) and Copy link (the profile link of `@maya`, a saved link as it
+ * is: handleLink), for the phone number one that opens a WhatsApp chat. `field` is the contact field it edits (xHandle, …, phoneNumber, or the
  * name in the New contact sheet): a handle takes no automatic capitals or corrections, the phone
  * number the phone pad. `isFilled` marks a value filled in for the user with the sparkle (FillMark);
  * `isDuplicate` one another contact has too (an amber dot).
@@ -56,10 +56,12 @@ export default function HandleField({
   isDuplicate = false,
   isOpenable = true,
 }: HandleFieldProps) {
+  const copy = useCopyText();
   const isPhone = field === 'phoneNumber';
   const isName = field === 'name';
-  // Something to open: a phone number, or a handle with a link (only `@`s have none).
-  const hasLink = isPhone ? !!value.trim() : !isName && handleLink(field, value) !== null;
+  // The handle's link: none for the phone number, the name, or only `@`s.
+  const handleField = isPhone || isName ? null : field;
+  const link = handleField && handleLink(handleField, value);
 
   return (
     <LabelledInputRow
@@ -80,14 +82,26 @@ export default function HandleField({
           {isFilled && <FillMark />}
         </RowMark>
       )}
-      {isOpenable && !isName && hasLink && (
+      {isOpenable && isPhone && !!value.trim() && (
         // A full 44 pt slot, so its icon sits as far in from the card's edge as the rows' text does.
         <IconSlotContext.Provider value>
           <Button
-            icon={isPhone ? 'message-circle' : 'external-link'}
-            onPress={() => openContactLinkAsync(field, value)}
-            accessibilityLabel={OPEN_LABELS[field]}
+            icon="message-circle"
+            onPress={() => openContactLinkAsync('phoneNumber', value)}
+            accessibilityLabel="Message on WhatsApp"
           />
+        </IconSlotContext.Provider>
+      )}
+      {isOpenable && handleField && link && (
+        <IconSlotContext.Provider value>
+          <MenuButton accessibilityLabel={`${label} options`}>
+            <MenuOption
+              label={OPEN_LABELS[handleField]}
+              icon="external-link"
+              onPress={() => openContactLinkAsync(handleField, value)}
+            />
+            <MenuOption label="Copy link" icon="copy" onPress={() => copy(link)} />
+          </MenuButton>
         </IconSlotContext.Provider>
       )}
     </LabelledInputRow>

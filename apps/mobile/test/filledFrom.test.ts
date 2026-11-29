@@ -14,7 +14,7 @@ describe('filledFrom', () => {
   it('does not fill a handle the draft already holds, as typed with @ and capitals', () => {
     const typed = { ...draft(), xHandle: '@mayal' };
     expect(filledFrom(read({ xHandle: 'MayaL', onlyFansHandle: 'mayal' }), typed)).toEqual({
-      onlyFansHandle: 'mayal',
+      onlyFansHandle: '@mayal',
     });
   });
 
@@ -22,10 +22,10 @@ describe('filledFrom', () => {
     expect(filledFrom(read({ name: 'Maya Lindqvist' }), draft({ name: 'Maya Lindqvist ' }))).toEqual({});
   });
 
-  it('shows the handles as their fields write them', () => {
-    expect(filledFrom(read({ blueskyHandle: 'Maya.bsky.social', jffHandle: 'mayal' }), draft())).toEqual({
+  it('shows the handles as their fields write them, a profile link as its handle', () => {
+    expect(filledFrom(read({ blueskyHandle: 'Maya.bsky.social', jffHandle: 'justfor.fans/mayal' }), draft())).toEqual({
       blueskyHandle: '@Maya.bsky.social',
-      jffHandle: 'mayal',
+      jffHandle: '@mayal',
     });
   });
 
@@ -41,9 +41,9 @@ describe('filledFrom', () => {
   });
 
   it('cuts a long handle after writing its @', () => {
-    const xHandle = filledFrom(read({ xHandle: 'm'.repeat(200) }), draft()).xHandle;
-    expect(xHandle).toHaveLength(200);
-    expect(xHandle?.startsWith('@')).toBe(true);
+    const onlyFansHandle = filledFrom(read({ onlyFansHandle: 'm'.repeat(200) }), draft()).onlyFansHandle;
+    expect(onlyFansHandle).toHaveLength(200);
+    expect(onlyFansHandle?.startsWith('@')).toBe(true);
   });
 
   it('puts a place it read first, unless the draft has it', () => {
