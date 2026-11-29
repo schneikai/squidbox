@@ -1,12 +1,10 @@
 import {
-  CONTACT_HANDLE_BY_FIELD,
   CONTACT_HANDLE_FIELDS,
   CONTACT_LIMITS,
-  type ContactHandleField,
   type ContactPlace,
   type ContactRead,
+  canonicalHandle,
   handleKey,
-  parseHandle,
 } from '@squidbox/shared';
 
 import autofillPlace from '@/features/contact-detail/autofillPlace';
@@ -14,15 +12,6 @@ import type { ContactDraft } from '@/features/contact-detail/contactFields';
 import mostUsed from '@/features/contact-detail/mostUsed';
 import samePlaceText from '@/features/contact-detail/samePlaceText';
 import storedPlace from '@/utils/contacts/storedPlace';
-
-// A handle read as the app writes it into its field: a single `@` where the network writes one (X,
-// Bluesky), a link as it is, nothing for only `@`s.
-function handleText(field: ContactHandleField, text: string): string {
-  const parsed = parseHandle(text, field);
-  if (parsed.kind === 'empty') return '';
-  if (parsed.kind === 'link') return text.trim();
-  return CONTACT_HANDLE_BY_FIELD[field].isAtHandle ? `@${parsed.handle}` : parsed.handle;
-}
 
 /**
  * The draft fields a reading of a profile fills (From screenshot's or From link's), from what it
@@ -42,8 +31,8 @@ export default function filledFrom(
 ): Partial<ContactDraft> {
   const fields: Partial<ContactDraft> = {};
   for (const field of CONTACT_HANDLE_FIELDS) {
-    // Written as its field writes it (handleText), then cut, so the `@` never takes it past the limit.
-    const handle = handleText(field, read[field]).slice(0, CONTACT_LIMITS.handle);
+    // Written as its field stores it (canonicalHandle), then cut, so the `@` never takes it past the limit.
+    const handle = canonicalHandle(read[field], field).slice(0, CONTACT_LIMITS.handle);
     if (handle && handleKey(draft[field], field) !== handleKey(read[field], field)) fields[field] = handle;
   }
   const name = read.name.trim().slice(0, CONTACT_LIMITS.name);

@@ -31,7 +31,8 @@ const NO_PAGES: ReadonlySet<string> = new Set();
  * channel), the hosts a profile URL is pasted from (without scheme or `www.`), the
  * web profile a handle opens, and how a profile link's first path segment reads as a handle
  * (`handleSegment`, group 1 the handle; `reserved`: the network's pages at the root, lowercased, that
- * are no profile). A handle is stored as typed, trimmed, and compared with handleKey. Everything that
+ * are no profile). A handle is stored as canonicalHandle writes it (`@maya`; a link that is no profile as typed), and
+ * compared with handleKey. Everything that
  * lists the handles derives from this.
  */
 export const CONTACT_HANDLES = [
@@ -103,8 +104,8 @@ export const CONTACT_HANDLES = [
   {
     field: 'onlyFansHandle',
     label: 'OnlyFans',
-    placeholder: 'onlyfans.com/username',
-    isAtHandle: false,
+    placeholder: '@username',
+    isAtHandle: true,
     hosts: ['onlyfans.com/'],
     profileUrl: (handle: string) => `https://onlyfans.com/${handle}`,
     // Not a number: `onlyfans.com/123456/maya` is a post.
@@ -114,8 +115,8 @@ export const CONTACT_HANDLES = [
   {
     field: 'jffHandle',
     label: 'JFF',
-    placeholder: 'justfor.fans/username',
-    isAtHandle: false,
+    placeholder: '@username',
+    isAtHandle: true,
     hosts: ['justfor.fans/'],
     profileUrl: (handle: string) => `https://justfor.fans/${handle}`,
     handleSegment: /^([A-Za-z0-9_.-]+)$/,
