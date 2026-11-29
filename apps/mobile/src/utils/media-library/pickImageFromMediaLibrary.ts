@@ -32,8 +32,9 @@ export default async function pickImageFromMediaLibrary({
     mediaTypes,
     allowsMultipleSelection,
     exif,
-    // The default page sheet shifted sideways during the picker's drag-to-select; full screen has no
-    // sheet to move.
+    // The default page sheet shifted sideways during the picker's drag-to-select, so it opens full
+    // screen. iOS still swipes a full-screen picker away from the screen's edge, which a drag-select
+    // in the first column starts on: patches/expo-image-picker turns that swipe off.
     presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
   });
 

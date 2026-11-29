@@ -1,0 +1,13 @@
+diff --git a/node_modules/expo-image-picker/ios/ImagePickerHandler.swift b/node_modules/expo-image-picker/ios/ImagePickerHandler.swift
+index 476910d..2a08952 100644
+--- a/node_modules/expo-image-picker/ios/ImagePickerHandler.swift
++++ b/node_modules/expo-image-picker/ios/ImagePickerHandler.swift
+@@ -104,5 +104,8 @@ extension PHPickerViewController: PickerUIController {
+   func setResultHandler(_ handler: ImagePickerHandler) {
+     self.delegate = handler
+     self.presentationController?.delegate = handler
++    // Squidbox: a drag-to-select that starts at the screen's edge must select, not swipe the picker
++    // away (iOS dismisses even a full-screen modal with a swipe). Cancel still closes it.
++    self.isModalInPresentation = true
+   }
+ }
