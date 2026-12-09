@@ -61,6 +61,20 @@ describe('contactQuery', () => {
     });
   });
 
+  it('withLists in a list names the other lists each member is in, not that list', async () => {
+    const list = (id: string, name: string) =>
+      lists.create(db, { id, createdAt: 1, updatedAt: 1, deletedAt: null, name, notes: null });
+    await list('l1', 'Have met');
+    await list('l2', 'Print buyers');
+    await contactListMembers.addToEach(db, [{ listId: 'l1' }, { listId: 'l2' }], ['maya'], newId);
+    await contactListMembers.addToEach(db, [{ listId: 'l1' }], ['ben'], newId);
+    const { rows } = await contactQuery({ scope: { listId: 'l1' }, withLists: true }).read(db);
+    expect(Object.fromEntries(rows.map((row) => [row.id, row.listNames]))).toEqual({
+      ben: [],
+      maya: ['Print buyers'],
+    });
+  });
+
   it('withLists names Tagged for a contact on a photo still there, by name with its lists, but not inside Tagged', async () => {
     await lists.create(db, { id: 'l1', createdAt: 1, updatedAt: 1, deletedAt: null, name: 'Zine', notes: null });
     await contactListMembers.addToEach(db, [{ listId: 'l1' }], ['maya'], newId);
