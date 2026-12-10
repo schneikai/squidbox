@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import useHaptics from '@/hooks/useHaptics';
+import isAppActive from '@/lib/isAppActive';
 import { requestSync } from '@/sync/worker';
 import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
 import createAutoSaver from '@/utils/createAutoSaver';
@@ -43,10 +44,7 @@ export default function useSaveAsYouType<T>(value: T, save: (next: T, stored: T)
   }, [saver, key]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener(
-      'change',
-      (state) => state !== 'active' && saver.flush({ shouldSync: true }),
-    );
+    const subscription = AppState.addEventListener('change', () => !isAppActive() && saver.flush({ shouldSync: true }));
     return () => {
       subscription.remove();
       saver.flush({ shouldSync: true });

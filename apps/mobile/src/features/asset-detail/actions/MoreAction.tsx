@@ -1,3 +1,4 @@
+import { PRESIGN_MAX_EXPIRES_IN } from '@squidbox/shared';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
@@ -5,7 +6,7 @@ import MenuButton from '@/components/MenuButton';
 import MenuOption from '@/components/popup-menu-options/MenuOption';
 import useCopyText from '@/hooks/useCopyText';
 import type { AssetRow } from '@/sync/db/schema';
-import getAssetFileDownloadUrlAsync from '@/utils/cloud-api/assets/getAssetFileDownloadUrlAsync';
+import requireAssetFileDownloadUrlsAsync from '@/utils/cloud-api/assets/requireAssetFileDownloadUrlsAsync';
 
 type MoreActionProps = {
   asset: Pick<AssetRow, 'id' | 'filename'>;
@@ -24,7 +25,7 @@ export default function MoreAction({ asset }: MoreActionProps) {
   async function handleCopyFileUrl() {
     let url: string;
     try {
-      url = await getAssetFileDownloadUrlAsync(asset.filename, { expiresIn: 7 * 24 * 60 * 60 });
+      [url] = await requireAssetFileDownloadUrlsAsync([asset.filename], { expiresIn: PRESIGN_MAX_EXPIRES_IN });
     } catch {
       Alert.alert('Error', 'Failed to get file URL.');
       return;

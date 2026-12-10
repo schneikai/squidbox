@@ -6,6 +6,8 @@ import { expoExecutor } from './expoExecutor';
 import migrations from './migrations/migrations';
 import * as schema from './schema';
 
+import noLibraryOpenError from '@/library/noLibraryOpenError';
+
 let db: AppDb | null = null;
 
 // Opens a database by name, migrated and ready to use; the caller closes it. Never touches the
@@ -44,7 +46,7 @@ export async function deleteAppDb(dbName: string): Promise<void> {
 
 // The open library's database (library/current.ts opens and closes it).
 export function getDb(): AppDb {
-  if (!db) throw new Error('No library is open (see LibraryGate in app/_layout.tsx).');
+  if (!db) throw noLibraryOpenError();
   return db;
 }
 

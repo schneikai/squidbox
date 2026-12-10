@@ -96,7 +96,7 @@ function copies(assets: AssetFileNames[], library: LibraryPaths): string[] {
 }
 
 // The download folders of these assets that are present (getDownloadFolderUri, kept by
-// withAssetFileAsync). `folders`: the downloads folder's listing.
+// fetchAssetFileAsync). `folders`: the downloads folder's listing.
 function downloadFolders(assets: AssetFileNames[], library: LibraryPaths, folders: Set<string>): string[] {
   return assets.flatMap(({ filename }) =>
     filename && isFileName(filename) && folders.has(filename) ? [getDownloadFolderUri(filename, library)] : [],
