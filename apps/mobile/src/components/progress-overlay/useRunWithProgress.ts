@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import type { ProgressOverlayActions } from './ProgressOverlayContext';
 import type { OverlayReady } from './ProgressOverlayStateContext';
@@ -7,7 +7,7 @@ import useProgressOverlay from './useProgressOverlay';
 import useHaptics from '@/hooks/useHaptics';
 import isAppActive from '@/lib/isAppActive';
 import whenAppActiveAsync from '@/lib/whenAppActiveAsync';
-import { libraryClosedSignal } from '@/library/current';
+import { libraryClosedSignal, openLibraryId } from '@/library/current';
 import type { BatchOptions } from '@/sync/writeInBatches';
 import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
 
@@ -46,7 +46,8 @@ type Outcome = 'finished' | 'stopped' | 'dismissed' | { error: unknown };
  * is shown here with how many were done (unless `countsDone: false`), so every caller gets it, once
  * Squidbox is in front (an action may end while the user is away); a closed library shows nothing.
  * Resolves to whether the action finished (the action resolves to `false` when it stopped early, as
- * writeInBatches does), and `false` whenever the library closed.
+ * writeInBatches does), and `false` whenever the library closed, or none was open (a tap during a
+ * switch), when the action doesn't run.
  *
  * With `ready`, an action that finishes while Squidbox is away doesn't go on by itself: the overlay
  * waits with its title and button, resolving `true` on the button, `false` on Cancel or when the
@@ -60,16 +61,23 @@ export default function useRunWithProgress(): RunWithProgress {
     action,
     { failureTitle = "Couldn't finish", countsDone = true, note, ready } = {},
   ) {
+    if (openLibraryId() === null) return false;
     const libraryClosed = libraryClosedSignal();
     const controller = new AbortController();
     const stop = () => controller.abort();
     libraryClosed.addEventListener('abort', stop, { once: true });
     let progress: Progress | null = null;
+    // The ring isn't drawn while Squidbox is away (a download's events go on then): it gets the
+    // latest value when Squidbox is back.
+    let percent = 0;
     const onProgress = (done: number, total: number, current = 0) => {
       if (countsDone) progress = { done, total };
-      // The ring isn't seen while Squidbox is away (and a download's events go on then).
-      if (isAppActive()) updateProgress(((done + current) / total) * 100);
+      percent = ((done + current) / total) * 100;
+      if (isAppActive()) updateProgress(percent);
     };
+    const appStateChange = AppState.addEventListener('change', () => {
+      if (isAppActive()) updateProgress(percent);
+    });
 
     show({ onCancel: stop, note });
     let outcome: Outcome;
@@ -79,6 +87,7 @@ export default function useRunWithProgress(): RunWithProgress {
       outcome = (error as Error | null)?.name === 'AbortError' ? 'stopped' : { error };
     } finally {
       libraryClosed.removeEventListener('abort', stop);
+      appStateChange.remove();
     }
     if (outcome === 'finished' && ready && !isAppActive()) {
       outcome = (await waitReadyAsync(showReady, ready, libraryClosed)) ? 'finished' : 'dismissed';
@@ -91,7 +100,8 @@ export default function useRunWithProgress(): RunWithProgress {
     // Stopped: what came before stays done (batches commit one by one, files are saved one by one).
     const done = doneText(progress);
     if (outcome === 'stopped' && !done) return false;
-    await whenAppActiveAsync();
+    await whenAppActiveAsync(libraryClosed);
+    if (libraryClosed.aborted) return false;
     if (outcome === 'stopped') {
       Alert.alert('Stopped', `${done} done.`);
       return false;

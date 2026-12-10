@@ -1,4 +1,5 @@
 import type { AssetFileAsset, AvailableAssetFile, FoundAssetFile, UnavailableStatus } from './getAssetFileStatusAsync';
+import isUnavailableStatus from './isUnavailableStatus';
 
 import type { LibraryPaths } from '@/library/libraryPaths';
 import { markDownloadUsed } from '@/utils/assets/assetStorage';
@@ -39,8 +40,8 @@ export default async function getAssetFileSourcesAsync(
   const urls = await requireAssetFileDownloadUrlsAsync(remoteKeys, options);
   let next = 0;
   return files.map(({ asset, found }) => {
+    if (isUnavailableStatus(found)) return { status: found.status };
     if (found.status === 'remote') return { uri: urls[next++], isRemote: true };
-    if (found.status !== 'local') return { status: found.status };
     if (found.isKeptDownload) markDownloadUsed(asset.filename, library);
     return { uri: found.uri, isRemote: false };
   });

@@ -44,8 +44,8 @@ export default async function downloadAssetFileAsync<T>(
   try {
     file = await task.downloadAsync();
   } catch (error) {
-    // However the native side ends a cancelled download, it's the Cancel.
-    if (signal.aborted || task.state === 'cancelled') throw cancelled();
+    // Only the signal is the user's Cancel: a task iOS or its session ends otherwise is a failure.
+    if (signal.aborted) throw cancelled();
     throw new Error(`Downloading ${filename} failed: ${(error as Error).message}`, { cause: error });
   }
 

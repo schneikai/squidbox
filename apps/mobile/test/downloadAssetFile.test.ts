@@ -4,10 +4,11 @@ import { appState } from './helpers/fakeAppState';
 
 vi.mock('react-native', async () => ({ AppState: (await import('./helpers/fakeAppState')).AppState }));
 
-// A stand-in for expo-file-system's DownloadTask that keeps the three rules this code relies on
+// A stand-in for expo-file-system's DownloadTask that keeps the rules this code relies on
 // (NetworkTasks.ts in expo-file-system 58): cancel() does nothing once the task is `completed`
 // (DownloadTask.cancel); an aborted signal rejects the download with an `AbortError` and leaves the
-// task `cancelled` (_runDownloadOperation's catch); the acknowledgment throws unless the task is
+// task `cancelled`, a cancel without one keeps `cancelled` and rejects with the native error
+// (_runDownloadOperation's catch); the acknowledgment throws unless the task is
 // `completed` (acknowledgeBackgroundCompletionAsync).
 type Options = {
   onProgress: (progress: { bytesWritten: unknown; totalBytes: unknown }) => void;
@@ -39,7 +40,7 @@ class FakeTask {
             reject(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
             return;
           }
-          this.state = 'error';
+          if (this.state !== 'cancelled') this.state = 'error';
           reject(error);
         },
       };
@@ -47,6 +48,7 @@ class FakeTask {
   }
   cancel() {
     if (['completed', 'cancelled', 'error'].includes(this.state)) return;
+    this.state = 'cancelled';
     this.settle?.reject(new Error('cancelled'));
   }
   land() {
@@ -167,6 +169,13 @@ describe('downloadAssetFileAsync', () => {
     tasks[0].fail('HTTP 403');
     await expect(download).rejects.toThrow('Downloading a.jpg failed: HTTP 403');
     expect(tasks[0].acknowledged).toBe(false);
+  });
+
+  it('a download cancelled other than by its signal (iOS ending it) fails, and is not a Cancel', async () => {
+    const { download } = start();
+    await flush();
+    tasks[0].cancel();
+    await expect(download).rejects.toThrow('Downloading a.jpg failed: cancelled');
   });
 
   it('an aborted signal cancels a pending download, which rejects with an AbortError', async () => {

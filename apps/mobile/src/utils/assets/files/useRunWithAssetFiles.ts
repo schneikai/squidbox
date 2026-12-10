@@ -5,6 +5,7 @@ import deleteStaleDownloadsAsync from './deleteStaleDownloadsAsync';
 import fetchAssetFileAsync from './fetchAssetFileAsync';
 import getAssetFileSourcesAsync from './getAssetFileSourcesAsync';
 import getAssetFileStatusAsync, { type AssetFileAsset, type AvailableAssetFile } from './getAssetFileStatusAsync';
+import isUnavailableStatus from './isUnavailableStatus';
 
 import useRunWithProgress, { type RunWithProgressOptions } from '@/components/progress-overlay/useRunWithProgress';
 import useOpenLibrary from '@/library/useOpenLibrary';
@@ -68,7 +69,7 @@ export default function useRunWithAssetFiles() {
       );
       const available: { asset: A; found: AvailableAssetFile }[] = [];
       for (const [index, found] of statuses.entries()) {
-        if (found.status !== 'local' && found.status !== 'remote') {
+        if (isUnavailableStatus(found)) {
           const { title, message } = assetFileUnavailableMessages[found.status];
           Alert.alert(title, message);
           return null;
