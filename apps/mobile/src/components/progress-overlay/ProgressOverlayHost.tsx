@@ -5,6 +5,7 @@ import ProgressOverlayStateContext from './ProgressOverlayStateContext';
 
 import Button from '@/components/Button';
 import ProgressRing from '@/components/ProgressRing';
+import StatusTitle from '@/components/StatusTitle';
 import Text from '@/components/Text';
 import { colors, space } from '@/styles/designTokens';
 
@@ -14,14 +15,22 @@ import { colors, space } from '@/styles/designTokens';
 // each sheet (SheetRoute): whichever surface is on top renders its own
 // host and covers itself. All hosts read the same context state, so a single show()/updateProgress()/
 // hide() drives them together. Covering its surface, the overlay keeps touches from the content
-// underneath; only its own Cancel button, when the action can be cancelled, takes them. A `note`
-// (a download's Keep Squidbox open) sits quietly under it.
+// underneath; only its own buttons take them: Cancel, when the action can be cancelled, and a
+// finished run's action in the ready state. A `note` (what switching apps does to a download) sits
+// quietly under it.
 export default function ProgressOverlayHost() {
-  const { mode, progress, cancel, note } = use(ProgressOverlayStateContext);
+  const { mode, progress, cancel, note, ready } = use(ProgressOverlayStateContext);
   if (mode === null) return null;
   return (
-    <View style={styles.overlay}>
-      {mode === 'progress' ? (
+    <View testID="progress-overlay" style={styles.overlay}>
+      {mode === 'ready' && ready ? (
+        <>
+          <StatusTitle title={ready.title} isInverse />
+          <View style={styles.action}>
+            <Button variant="primary" label={ready.actionLabel} onPress={ready.onAction} />
+          </View>
+        </>
+      ) : mode === 'progress' ? (
         <ProgressRing value={progress} />
       ) : (
         <ActivityIndicator size="large" color={colors.text.inverse} />
@@ -51,6 +60,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.overlay.scrim,
     zIndex: 9999,
+  },
+  action: {
+    marginTop: space.xl,
   },
   cancel: {
     marginTop: space.xxxl,

@@ -79,7 +79,7 @@ export async function hasThumbnailAsync(
 const LAST_USED = 'last-used';
 
 // An asset's full-resolution file on this device: the original (kept until the backup uploaded it),
-// or else a download of the cloud copy (withAssetFileAsync) that is whole and was used within
+// or else a download of the cloud copy (fetchAssetFileAsync) that is whole and was used within
 // KEEP_DOWNLOADS_FOR. Null when there is neither.
 export async function findLocalAssetFileAsync(
   filename: string,

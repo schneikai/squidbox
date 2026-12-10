@@ -5,9 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useOpenLibrary from '@/library/useOpenLibrary';
 import useCloud from '@/providers/cloud/useCloud';
 import type { AssetRow } from '@/sync/db/schema';
-import { markDownloadUsed } from '@/utils/assets/assetStorage';
 import { MEDIA_TYPES } from '@/utils/assets/constants';
-import getAssetFileSourceAsync, { type AssetFileSource } from '@/utils/assets/files/getAssetFileSourceAsync';
+import getAssetFileSourcesAsync, { type AssetFileSource } from '@/utils/assets/files/getAssetFileSourcesAsync';
 import type {
   AssetFileAsset,
   AssetFileLocation,
@@ -30,7 +29,7 @@ export type AssetVideo =
 
 /**
  * The asset detail screen's one player, for `asset` while it is a video (null otherwise). A player
- * exists only once the file is found (getAssetFileSourceAsync), pauses when the screen loses focus,
+ * exists only once the file is found (getAssetFileSourcesAsync), pauses when the screen loses focus,
  * and is released when the asset changes. VideoControls starts it.
  *
  * Returns `{ key, player, status, isRemote }`: `player` is null while `status` is 'loading',
@@ -113,9 +112,7 @@ async function resolveSourceAsync(
   options: AssetFileLocation,
 ): Promise<AssetFileSource | FailedSource> {
   try {
-    const source = await getAssetFileSourceAsync(asset, options);
-    // Played from a kept download: marked used, so the stale sweep doesn't delete it while it plays.
-    if (source.isKeptDownload) markDownloadUsed(asset.filename, options.library);
+    const [source] = await getAssetFileSourcesAsync([asset], options);
     return source;
   } catch {
     return { status: 'error' };

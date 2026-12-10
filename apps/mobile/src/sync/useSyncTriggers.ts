@@ -3,6 +3,8 @@ import { AppState } from 'react-native';
 
 import { requestSync, retryFailuresAndSync } from './worker';
 
+import isAppActive from '@/lib/isAppActive';
+
 // Primary sync triggers (sync-design §8): on app foreground (which first retries the failed pushes,
 // §6) and on a plain in-app interval while foregrounded, plus on-mutation (providers call
 // requestSync after each write). This is ordinary JS — the opportunistic background top-up
@@ -16,7 +18,7 @@ const INTERVAL_MS = 30_000;
 export default function useSyncTriggers(): void {
   useEffect(() => {
     const interval = setInterval(() => {
-      if (AppState.currentState === 'active') requestSync();
+      if (isAppActive()) requestSync();
     }, INTERVAL_MS);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') retryFailuresAndSync();

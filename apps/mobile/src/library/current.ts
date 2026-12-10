@@ -13,10 +13,15 @@ export interface OpenLibrary extends LibraryPaths {
 
 // The one open library: the only code that sets the database behind getDb().
 let current: OpenLibrary | null = null;
-// A device library's sweeps (sweepOpenLibrary), stopped when it closes; null for an account library.
-let deviceSweeps: AbortController | null = null;
+// Aborted when the open library closes (libraryClosedSignal): what runs for it stops, a device
+// library's sweeps (sweepOpenLibrary) and a share's downloads.
+let closing: AbortController | null = null;
+// Whether the open library is a device library, the only kind sweepOpenLibrary sweeps.
+let isDeviceLibrary = false;
 // The sweeps sweepOpenLibrary started that haven't ended, from the moment it was called.
 const sweeping = new Set<Promise<void>>();
+
+const NO_LIBRARY = 'No library is open (see LibraryGate in app/_layout.tsx).';
 
 export async function openLibrary(library: Library): Promise<void> {
   if (current) throw new Error(`Library ${current.id} is still open`);
@@ -33,7 +38,8 @@ export async function openLibrary(library: Library): Promise<void> {
   }
   setOpenDb(db);
   current = { id: library.id, ...paths };
-  deviceSweeps = library.owner.kind === 'device' ? new AbortController() : null;
+  closing = new AbortController();
+  isDeviceLibrary = library.owner.kind === 'device';
   sweepOpenLibrary();
 }
 
@@ -44,9 +50,9 @@ export async function openLibrary(library: Library): Promise<void> {
  * interleaves with a sweep, and its purges wait for the server anyway.
  */
 export function sweepOpenLibrary(): void {
-  if (!current || !deviceSweeps) return;
+  if (!current || !closing || !isDeviceLibrary) return;
   const db = getDb();
-  const { signal } = deviceSweeps;
+  const { signal } = closing;
   const paths = current;
   // The file system needs the native modules the tests lack.
   const sweep: Promise<void> = import('./fs')
@@ -63,12 +69,13 @@ export async function librarySweepsSettled(): Promise<void> {
 
 // Closes the open library once the statements queued before have run; everything queued after
 // that rejects (driver.ts), so nothing late can write into the next library. The web thumbnail
-// URLs belong to the library too.
+// URLs belong to the library too, and a share's downloads stop.
 export async function closeLibrary(): Promise<void> {
   if (!current) return;
   const db = getDb();
-  deviceSweeps?.abort();
-  deviceSweeps = null;
+  closing?.abort();
+  closing = null;
+  isDeviceLibrary = false;
   setOpenDb(null);
   current = null;
   webFileUrls.clear();
@@ -87,6 +94,12 @@ export function openLibraryEntry(): Library | null {
 }
 
 export function getLibrary(): OpenLibrary {
-  if (!current) throw new Error('No library is open (see LibraryGate in app/_layout.tsx).');
+  if (!current) throw new Error(NO_LIBRARY);
   return current;
+}
+
+// Aborted when the open library closes (a switch, a sign-out): what runs for it follows it.
+export function libraryClosedSignal(): AbortSignal {
+  if (!closing) throw new Error(NO_LIBRARY);
+  return closing.signal;
 }
