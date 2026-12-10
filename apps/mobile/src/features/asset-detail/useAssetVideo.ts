@@ -7,10 +7,10 @@ import useCloud from '@/providers/cloud/useCloud';
 import type { AssetRow } from '@/sync/db/schema';
 import { MEDIA_TYPES } from '@/utils/assets/constants';
 import getAssetFileSourcesAsync, { type AssetFileSource } from '@/utils/assets/files/getAssetFileSourcesAsync';
-import type {
-  AssetFileAsset,
-  AssetFileLocation,
-  UnavailableStatus,
+import getAssetFileStatusAsync, {
+  type AssetFileAsset,
+  type AssetFileLocation,
+  type UnavailableStatus,
 } from '@/utils/assets/files/getAssetFileStatusAsync';
 
 const TIME_UPDATE_INTERVAL = 0.25;
@@ -112,7 +112,8 @@ async function resolveSourceAsync(
   options: AssetFileLocation,
 ): Promise<AssetFileSource | FailedSource> {
   try {
-    const [source] = await getAssetFileSourcesAsync([asset], options);
+    const found = await getAssetFileStatusAsync(asset, options);
+    const [source] = await getAssetFileSourcesAsync([{ asset, found }], options.library);
     return source;
   } catch {
     return { status: 'error' };

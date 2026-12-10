@@ -23,7 +23,7 @@ export default function ProgressOverlayHost() {
   if (mode === null) return null;
   return (
     <View testID="progress-overlay" style={styles.overlay}>
-      {mode === 'ready' && ready ? (
+      {ready ? (
         <>
           <StatusTitle title={ready.title} isInverse />
           <View style={styles.action}>

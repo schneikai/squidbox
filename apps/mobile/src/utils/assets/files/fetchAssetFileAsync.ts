@@ -23,15 +23,6 @@ export default async function fetchAssetFileAsync(
   { library, onProgress, signal }: FetchAssetFileOptions,
 ): Promise<string> {
   if (!source.isRemote) return source.uri;
-  return downloadToKeepAsync(asset, source.uri, library, { onProgress, signal });
-}
-
-async function downloadToKeepAsync(
-  asset: AssetFileAsset,
-  downloadUrl: string,
-  library: AssetFileLocation['library'],
-  progress: DownloadProgressOptions,
-): Promise<string> {
   const folder = getDownloadFolderUri(asset.filename, library);
   const partial = `${folder}partial/`;
   const uri = `${folder}${asset.filename}`;
@@ -39,7 +30,7 @@ async function downloadToKeepAsync(
     new Directory(partial).create({ intermediates: true, idempotent: true });
     // Moved and marked before the download's completion is acknowledged, so a file iOS woke the
     // app for is kept even when it ends the app right after.
-    return await downloadAssetFileAsync(asset, downloadUrl, partial, progress, async (downloaded) => {
+    return await downloadAssetFileAsync(asset, source.uri, partial, { onProgress, signal }, async (downloaded) => {
       await new File(downloaded).move(new File(uri), { overwrite: true });
       deletePath(partial);
       markDownloadUsed(asset.filename, library);

@@ -6,7 +6,7 @@ import type { PickedAsset } from '../src/utils/assets/buildAssetAsync';
 
 const LIBRARY = { id: 'lib-1' };
 vi.mock('../src/library/useOpenLibrary', () => ({ default: () => ({ paths: LIBRARY }) }));
-vi.mock('../src/library/current', () => ({ openLibraryId: () => LIBRARY.id }));
+vi.mock('../src/library/current', () => ({ libraryClosedSignal: () => new AbortController().signal }));
 const removeAssetFiles = vi.fn();
 vi.mock('../src/library/fs', () => ({ removeAssetFiles }));
 

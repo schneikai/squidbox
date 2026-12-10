@@ -7,18 +7,16 @@ const alert = vi.fn();
 vi.mock('react-native', () => ({ Alert: { alert: (...args: unknown[]) => alert(...args) } }));
 vi.mock('../src/providers/cloud/useCloud', () => ({ default: () => ({ isAuthenticated: true }) }));
 vi.mock('../src/library/useOpenLibrary', () => ({ default: () => ({ paths: { id: 'abc' } }) }));
-const library = { closing: new AbortController() };
-vi.mock('../src/library/current', () => ({ libraryClosedSignal: () => library.closing.signal }));
 vi.mock('../src/utils/assets/files/deleteStaleDownloadsAsync', () => ({ default: async () => {} }));
 
 // Every file is in the cloud unless a test says otherwise.
 const statuses = new Map<string, AssetFileStatus>();
 vi.mock('../src/utils/assets/files/getAssetFileStatusAsync', () => ({
-  default: async ({ filename }: AssetFileAsset) => statuses.get(filename) ?? 'remote',
+  default: async ({ filename }: AssetFileAsset) => ({ status: statuses.get(filename) ?? 'remote' }),
 }));
 vi.mock('../src/utils/assets/files/getAssetFileSourcesAsync', () => ({
-  default: async (assets: AssetFileAsset[]) =>
-    assets.map(({ filename }) => ({ uri: `https://s3/${filename}`, isRemote: true })),
+  default: async (files: { asset: AssetFileAsset }[]) =>
+    files.map(({ asset }) => ({ uri: `https://s3/${asset.filename}`, isRemote: true })),
 }));
 
 // The downloads: each waits until the test lands or fails it, and rejects with an AbortError once
@@ -78,14 +76,13 @@ const asset = (filename: string) => ({ filename, isFileSynced: true });
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 let runWithAssetFiles: ReturnType<typeof useRunWithAssetFiles>;
 function run(filenames: string[]) {
-  return runWithAssetFiles(filenames.map(asset), { failureTitle: "Couldn't share", countsDone: false });
+  return runWithAssetFiles(filenames.map(asset), { failureTitle: "Couldn't share" });
 }
 
 describe('useRunWithAssetFiles', () => {
   beforeEach(() => {
     runWithAssetFiles = useRunWithAssetFiles();
     alert.mockReset();
-    library.closing = new AbortController();
     overlay.cancel = new AbortController();
     overlay.reports = [];
     overlay.error = null;
@@ -125,22 +122,15 @@ describe('useRunWithAssetFiles', () => {
     expect(overlay.error).toEqual(new Error('Downloading b.mov failed: HTTP 403'));
   });
 
-  it('closing the library cancels the downloads, and the run alerts nothing', async () => {
+  it('Cancel (the overlay’s signal, which a library close aborts too) cancels every download, and the run alerts nothing', async () => {
     const files = run(['a.jpg', 'b.mov']);
     await flush();
-    library.closing.abort();
+    overlay.cancel.abort();
     await expect(files).resolves.toBeNull();
     expect(downloads.get('a.jpg')!.signal.aborted).toBe(true);
+    expect(downloads.get('b.mov')!.signal.aborted).toBe(true);
     expect(overlay.error).toMatchObject({ name: 'AbortError' });
     expect(alert).not.toHaveBeenCalled();
-  });
-
-  it('a run whose library closed after its files landed (before the ready state’s Share) resolves null', async () => {
-    const files = run(['a.jpg']);
-    await flush();
-    downloads.get('a.jpg')!.land();
-    library.closing.abort();
-    await expect(files).resolves.toBeNull();
   });
 
   it('an asset that can’t be had alerts why and starts nothing', async () => {
@@ -150,7 +140,7 @@ describe('useRunWithAssetFiles', () => {
     expect(events).toEqual([]);
   });
 
-  it('reports progress at most once per 250 ms while files download, and at once when one lands', async () => {
+  it('reports progress at most once per 250 ms while files download, and at once when the last lands', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const files = run(['a.jpg', 'b.mov']);
     await vi.advanceTimersByTimeAsync(0);
@@ -166,10 +156,15 @@ describe('useRunWithAssetFiles', () => {
       [0, 2, 0.5 + 0.25],
     ]);
 
+    // A landing goes through the throttle too, but the last one reports at once.
     downloads.get('a.jpg')!.land();
     await vi.advanceTimersByTimeAsync(0);
+    expect(overlay.reports).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(250);
     expect(overlay.reports.at(-1)).toEqual([1, 2, 0.25]);
     downloads.get('b.mov')!.land();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(overlay.reports.at(-1)).toEqual([2, 2, 0]);
     await files;
   });
 });

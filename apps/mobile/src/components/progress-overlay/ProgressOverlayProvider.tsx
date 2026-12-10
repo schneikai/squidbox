@@ -26,9 +26,8 @@ export default function ProgressOverlayProvider({ children }: ProgressOverlayPro
   const showReady = useCallback<ProgressOverlayActions['showReady']>(({ onCancel, ...ready }) => {
     setOnCancel(() => onCancel);
     setNote(null);
-    setProgress(0);
     setReady(ready);
-    setMode('ready');
+    setMode('progress');
   }, []);
   const showBlocking = useCallback(() => setMode('blocking'), []);
   const hide = useCallback(() => {

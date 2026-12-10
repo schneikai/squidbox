@@ -1,3 +1,4 @@
+import { PRESIGN_MAX_EXPIRES_IN } from '@squidbox/shared';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
@@ -24,7 +25,7 @@ export default function MoreAction({ asset }: MoreActionProps) {
   async function handleCopyFileUrl() {
     let url: string;
     try {
-      [url] = await requireAssetFileDownloadUrlsAsync([asset.filename], { expiresIn: 7 * 24 * 60 * 60 });
+      [url] = await requireAssetFileDownloadUrlsAsync([asset.filename], { expiresIn: PRESIGN_MAX_EXPIRES_IN });
     } catch {
       Alert.alert('Error', 'Failed to get file URL.');
       return;

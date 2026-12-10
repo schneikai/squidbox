@@ -125,6 +125,16 @@ describe('downloadAssetFileAsync', () => {
     expect(appState.listeners.size).toBe(0);
   });
 
+  it('a Cancel while it waits for the app rejects with an AbortError and leaves no listener', async () => {
+    appState.state = 'background';
+    const { download, controller } = start();
+    await flush();
+    controller.abort();
+    await expect(download).rejects.toMatchObject({ name: 'AbortError' });
+    expect(tasks).toHaveLength(0);
+    expect(appState.listeners.size).toBe(0);
+  });
+
   it('acknowledges the completion only after onDownloaded ran, also when it throws', async () => {
     let acknowledgedDuringUse: boolean | null = null;
     const { download } = start(() => {

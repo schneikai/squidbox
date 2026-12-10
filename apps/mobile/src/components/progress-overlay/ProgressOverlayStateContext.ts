@@ -4,8 +4,10 @@ import { createContext } from 'react';
 // that goes on.
 export type OverlayReady = { title: string; actionLabel: string; onAction: () => void };
 
+// `mode`: what covers the screen, a run's progress (or its ready state, while `ready` is set) or a
+// blocking spinner.
 export type ProgressOverlayState = {
-  mode: 'progress' | 'blocking' | 'ready' | null;
+  mode: 'progress' | 'blocking' | null;
   progress: number;
   cancel: (() => void) | null;
   note: string | null;

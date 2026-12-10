@@ -20,8 +20,8 @@ export default function useSyncTriggers(): void {
     const interval = setInterval(() => {
       if (isAppActive()) requestSync();
     }, INTERVAL_MS);
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') retryFailuresAndSync();
+    const sub = AppState.addEventListener('change', () => {
+      if (isAppActive()) retryFailuresAndSync();
     });
     return () => {
       clearInterval(interval);

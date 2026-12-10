@@ -26,13 +26,22 @@ vi.mock('../src/utils/cloud-api/assets/getAssetFileDownloadUrlsAsync', () => ({
 }));
 
 const { default: getAssetFileSourcesAsync } = await import('../src/utils/assets/files/getAssetFileSourcesAsync');
+const { default: getAssetFileStatusAsync } = await import('../src/utils/assets/files/getAssetFileStatusAsync');
 
 const library = libraryPaths('abc');
 const HOUR = 60 * 60 * 1000;
 const asset = (filename: string) => ({ filename, isFileSynced: true });
 const folder = (filename: string) => `file:///caches/downloads/abc/${filename}/`;
-const sources = (filenames: string[], isAuthenticated = true) =>
-  getAssetFileSourcesAsync(filenames.map(asset), { isAuthenticated, library }, { expiresIn: 86400 });
+// What the status finds of each file, then where to read it.
+async function sources(filenames: string[], isAuthenticated = true) {
+  const files = await Promise.all(
+    filenames.map(async (filename) => ({
+      asset: asset(filename),
+      found: await getAssetFileStatusAsync(asset(filename), { isAuthenticated, library }),
+    })),
+  );
+  return getAssetFileSourcesAsync(files, library, { expiresIn: 86400 });
+}
 
 // A whole download of `filename`, last used `ago` ms ago.
 function keptDownload(filename: string, ago: number) {
@@ -40,7 +49,7 @@ function keptDownload(filename: string, ago: number) {
   disk.set(`${folder(filename)}last-used`, String(Date.now() - ago));
 }
 
-describe('getAssetFileSourcesAsync', () => {
+describe('getAssetFileStatusAsync → getAssetFileSourcesAsync', () => {
   beforeEach(() => {
     disk.clear();
     marks.length = 0;
@@ -50,9 +59,7 @@ describe('getAssetFileSourcesAsync', () => {
 
   it('a whole download used within a day is used again, marked used, and no URL is asked for', async () => {
     keptDownload('a.jpg', 23 * HOUR);
-    expect(await sources(['a.jpg'])).toEqual([
-      { uri: `${folder('a.jpg')}a.jpg`, isRemote: false, isKeptDownload: true },
-    ]);
+    expect(await sources(['a.jpg'])).toEqual([{ uri: `${folder('a.jpg')}a.jpg`, isRemote: false }]);
     expect(requests).toEqual([]);
     expect(marks).toEqual([`${folder('a.jpg')}last-used`]);
   });
@@ -60,9 +67,7 @@ describe('getAssetFileSourcesAsync', () => {
   it('the original on the device comes first', async () => {
     keptDownload('a.jpg', HOUR);
     disk.set('file:///documents/libraries/abc/files/a.jpg', 'original');
-    expect(await sources(['a.jpg'])).toEqual([
-      { uri: 'file:///documents/libraries/abc/files/a.jpg', isRemote: false, isKeptDownload: false },
-    ]);
+    expect(await sources(['a.jpg'])).toEqual([{ uri: 'file:///documents/libraries/abc/files/a.jpg', isRemote: false }]);
   });
 
   it('a kept download is still used signed out', async () => {

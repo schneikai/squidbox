@@ -31,7 +31,7 @@ export default async function downloadAssetFileAsync<T>(
 ): Promise<T> {
   const cancelled = () => cancelledError(`Downloading ${filename} was cancelled`);
 
-  await whenAppActiveAsync();
+  await whenAppActiveAsync(signal);
   if (signal.aborted) throw cancelled();
 
   const task = File.createDownloadTask(downloadUrl, new File(`${directory}${filename}`), {

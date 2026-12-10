@@ -8,6 +8,8 @@ vi.mock('react-native', async () => ({
   AppState: (await import('./helpers/fakeAppState')).AppState,
 }));
 vi.mock('../src/hooks/useHaptics', () => ({ default: () => ({ error: () => {} }) }));
+const library = { closing: new AbortController() };
+vi.mock('../src/library/current', () => ({ libraryClosedSignal: () => library.closing.signal }));
 
 // The overlay as the run drives it: what it shows now, and the ready state's buttons.
 type Ready = { title: string; actionLabel: string; onAction: () => void; onCancel: () => void };
@@ -31,12 +33,19 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 let runWithProgress: ReturnType<typeof useRunWithProgress>;
 
-// Runs an action that ends when `end` is called (resolving, or rejecting with the error given).
+// Runs an action that ends when `end` is called (resolving, or rejecting with the error given), or
+// rejects with an AbortError once its signal aborts.
 function runUntilEnded() {
   let end: (error?: Error) => void = () => {};
-  const action = () => new Promise<void>((resolve, reject) => (end = (error) => (error ? reject(error) : resolve())));
+  let signal: AbortSignal | null = null;
+  const action = (options: { signal: AbortSignal }) =>
+    new Promise<void>((resolve, reject) => {
+      signal = options.signal;
+      end = (error) => (error ? reject(error) : resolve());
+      signal.addEventListener('abort', () => reject(Object.assign(new Error('cancelled'), { name: 'AbortError' })));
+    });
   const run = runWithProgress(action, { failureTitle: "Couldn't share", ready: READY });
-  return { run, end: (error?: Error) => end(error) };
+  return { run, end: (error?: Error) => end(error), signal: () => signal! };
 }
 
 describe('useRunWithProgress', () => {
@@ -46,6 +55,7 @@ describe('useRunWithProgress', () => {
     alert.mockReset();
     overlay.shown = null;
     overlay.ready = null;
+    library.closing = new AbortController();
   });
 
   it('an action that finishes while the app is in front hides the overlay and resolves true', async () => {
@@ -86,5 +96,26 @@ describe('useRunWithProgress', () => {
     appState.enter('active');
     await expect(run).resolves.toBe(false);
     expect(alert).toHaveBeenCalledWith("Couldn't share", 'HTTP 403');
+  });
+
+  it('closing the library stops the action, and alerts nothing', async () => {
+    const { run, signal } = runUntilEnded();
+    library.closing.abort();
+    await expect(run).resolves.toBe(false);
+    expect(signal().aborted).toBe(true);
+    expect(overlay.shown).toBeNull();
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('closing the library ends the ready state with false', async () => {
+    const { run, end } = runUntilEnded();
+    appState.enter('background');
+    end();
+    await flush();
+    expect(overlay.shown).toBe('ready');
+
+    library.closing.abort();
+    await expect(run).resolves.toBe(false);
+    expect(overlay.shown).toBeNull();
   });
 });

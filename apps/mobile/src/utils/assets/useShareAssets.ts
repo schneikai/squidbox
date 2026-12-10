@@ -11,8 +11,8 @@ const READY = { title: 'Ready to share', actionLabel: 'Share' };
 
 // Opens the system share sheet with assets' full-resolution files, all at once, after every one is
 // at hand (the progress ring follows the downloads; Cancel opens nothing), or says there is nothing
-// to share. The same asset twice is shared once. When the files land while Squidbox is away, the
-// overlay waits with Ready to share, and the sheet opens on its Share. Only where canShareFiles.
+// to share. When the files land while Squidbox is away, the overlay waits with Ready to share, and
+// the sheet opens on its Share. Only where canShareFiles.
 export default function useShareAssets() {
   const runWithAssetFilesAsync = useRunWithAssetFiles();
 
@@ -22,12 +22,7 @@ export default function useShareAssets() {
       return;
     }
 
-    const files = await runWithAssetFilesAsync(assets, {
-      failureTitle: FAILURE_TITLE,
-      // Nothing is shared before the sheet opens: a failure shows only its error, a Cancel nothing.
-      countsDone: false,
-      ready: READY,
-    });
+    const files = await runWithAssetFilesAsync(assets, { failureTitle: FAILURE_TITLE, ready: READY });
     if (!files) return;
 
     try {
