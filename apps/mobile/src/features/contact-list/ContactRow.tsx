@@ -27,7 +27,8 @@ const AVATAR_INSET = layout.rowInset + sizes.avatar.row + layout.rowLeadingGap;
  * Restore button); without one, a row that opens the contact ends with Row's chevron. `onLongPress` opens its menu (ContactRowMenu's `openFromLongPress`). The rows of one list
  * read as one card: `isFirst` and `isLast` round its ends, and a divider inset to the text separates
  * the rest. The row opens the contact unless given `onPress`; with `isSelected` (true or false) it is
- * a row to pick, with a selection circle at its end (`'mixed'`: a dash, picked for some of several).
+ * a row to pick, with a selection circle at its end (`'mixed'`: a dash, picked for some of several), whose
+ * avatar opens the contact, to see who it is before picking them.
  */
 type ContactRowProps = {
   contact: Pick<ContactSummary, 'id' | 'name' | 'avatarFilename' | 'isFavorite' | 'places' | 'listNames'>;
@@ -48,7 +49,11 @@ function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFir
 
   function handlePress() {
     if (onPress) onPress();
-    else router.navigate(`/contact/${contact.id}`);
+    else openContact();
+  }
+
+  function openContact() {
+    router.navigate(`/contact/${contact.id}`);
   }
 
   function handleToggleFavorite() {
@@ -86,7 +91,15 @@ function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFir
                 {avatar}
               </SuperPressable>
             ) : (
-              avatar
+              <Pressable
+                onPress={openContact}
+                hitSlop={layout.rowLeadingGap}
+                // No button role: it sits inside the row's button, and the web can't nest buttons.
+                accessibilityLabel={`View ${contact.name}`}
+                style={({ pressed }) => pressed && press.flat}
+              >
+                {avatar}
+              </Pressable>
             )
           }
           trailing={canFavorite ? trailing : <SelectIndicator isSelected={isSelected} />}
