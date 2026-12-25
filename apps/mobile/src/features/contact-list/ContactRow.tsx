@@ -7,7 +7,7 @@ import contactPlaces from './contactPlaces';
 
 import Divider from '@/components/Divider';
 import RowSlots from '@/components/RowSlots';
-import SelectIndicator from '@/components/SelectIndicator';
+import SelectIndicator, { LIST_INDICATOR_SIZE } from '@/components/SelectIndicator';
 import SuperPressable from '@/components/SuperPressable';
 import ContactAvatar from '@/features/contact-avatar/ContactAvatar';
 import useHaptics from '@/hooks/useHaptics';
@@ -37,9 +37,20 @@ type ContactRowProps = {
   isSelected?: boolean | 'mixed';
   isFirst?: boolean;
   isLast?: boolean;
+  /** Preview: a picker's circle before the avatar, and `trailing` alone at the end. */
+  selectsAtStart?: boolean;
 };
 
-function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFirst, isLast }: ContactRowProps) {
+function ContactRow({
+  contact,
+  trailing,
+  onPress,
+  onLongPress,
+  isSelected,
+  isFirst,
+  isLast,
+  selectsAtStart = false,
+}: ContactRowProps) {
   const { toggleFavoriteContact } = useContacts();
   const haptics = useHaptics();
   const subtitle = contactPlaces(contact);
@@ -85,12 +96,17 @@ function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFir
               >
                 {avatar}
               </SuperPressable>
+            ) : selectsAtStart ? (
+              <View style={styles.pickLeading}>
+                <SelectIndicator isSelected={isSelected} />
+                {avatar}
+              </View>
             ) : (
               avatar
             )
           }
           trailing={
-            canFavorite ? (
+            canFavorite || selectsAtStart ? (
               trailing
             ) : (
               <>
@@ -107,7 +123,7 @@ function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFir
           {!!contact.listNames?.length && <ContactListPills names={contact.listNames} />}
         </RowSlots>
       </Pressable>
-      {!isLast && <Divider style={styles.divider} />}
+      {!isLast && <Divider style={[styles.divider, selectsAtStart && styles.pickDivider]} />}
     </View>
   );
 }
@@ -129,5 +145,14 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginLeft: AVATAR_INSET,
+  },
+  // The circle, then the avatar, a leading gap apart.
+  pickLeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: layout.rowLeadingGap,
+  },
+  pickDivider: {
+    marginLeft: AVATAR_INSET + LIST_INDICATOR_SIZE + layout.rowLeadingGap,
   },
 });

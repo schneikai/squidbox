@@ -185,11 +185,12 @@ const PickRow = memo(function PickRow({ contact, isSelected, onToggle, isFirst, 
         trailing={
           // A full 44 pt slot: its own tap area, apart from the row's, and a step from the circle.
           <IconSlotContext.Provider value>
-            <Button icon="info" accessibilityLabel={`About ${contact.name}`} onPress={() => {}} />
+            <Button icon="info" colorPalette="muted" accessibilityLabel={`About ${contact.name}`} onPress={() => {}} />
           </IconSlotContext.Provider>
         }
         isFirst={isFirst}
         isLast={isLast}
+        selectsAtStart
       />
     </View>
   );
