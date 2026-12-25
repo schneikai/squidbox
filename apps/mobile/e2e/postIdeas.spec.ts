@@ -305,17 +305,17 @@ test("a mention chip in an idea, and in the chat's options, opens the contact's 
   await button(page.getByTestId('asset-screen'), 'More options').click();
   await page.getByRole('menuitem', { name: 'Create post' }).click();
   const editor = page.getByTestId('post-editor');
-  const name = page.getByRole('textbox', { name: 'Name', exact: true });
+  const name = page.getByTestId('contact-screen').last().getByRole('heading', { name: 'Sam Ridge', exact: true });
 
   await button(editor, 'Sam Ridge').first().click();
-  await expect(name).toHaveValue('Sam Ridge');
+  await expect(name).toBeVisible();
   await button(page, 'Back').last().click();
   await expect(editor).toBeVisible();
 
   await button(editor, 'Chat').click();
   const chat = page.getByTestId('post-chat');
   await button(chat, 'Sam Ridge').first().click();
-  await expect(name).toHaveValue('Sam Ridge');
+  await expect(name).toBeVisible();
   await button(page, 'Back').last().click();
   await expect(chat).toBeVisible();
 });
