@@ -4,7 +4,8 @@ import { createContext } from 'react';
 export type CropPhoto = { uri: string; width: number; height: number };
 
 export type PhotoCropValue = {
-  openPhotoCrop: (photo: CropPhoto) => Promise<string | null>;
+  // `pathname` is the crop step of the sheet it is opened from (`/new-contact/crop-photo`).
+  openPhotoCrop: (photo: CropPhoto, pathname: string) => Promise<string | null>;
   finishPhotoCrop: (uri: string | null) => void;
 };
 

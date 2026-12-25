@@ -80,6 +80,14 @@ describe('routes', () => {
     expect(resolve(`/${url}`, ['(main)', '(tabs)', 'posts'])).toBe(mainCopies[0]);
   });
 
+  // New contact opens the contact it added in the main app: from the New contact sheet, which has no
+  // copy of the contact page, a bare `/contact/<id>` opens a sheet's copy (the first by file order).
+  it('opens a contact from New contact in the main app only by the (main) path', () => {
+    const from = ['(new-contact)', 'new-contact'];
+    expect(resolve('/contact/c1', from)).toBe('(compare)/contact/[contactId]/index');
+    expect(resolve('/(main)/contact/c1', from)).toBe('(main)/contact/[contactId]/index');
+  });
+
   // A screen opened inside a sheet pushes inside it, never behind it: from any screen, a link to a
   // shared screen opens the copy in the closest group around that screen (the sheet's, else the
   // main app's).

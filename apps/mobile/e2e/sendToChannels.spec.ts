@@ -1,7 +1,16 @@
 import type { BrowserContext, Locator, Page } from 'playwright/test';
 
 import { expect, test } from './fixtures';
-import { allowClipboard, button, clipboard, openPost, postCards, postText, withDialog } from './helpers';
+import {
+  allowClipboard,
+  button,
+  clipboard,
+  openContactEdit,
+  openPost,
+  postCards,
+  postText,
+  withDialog,
+} from './helpers';
 
 // The mock post that mentions Sam Ridge by chip, with a sent Bluesky copy of his own, an unsent
 // Instagram one that shows the post (Sam has no Instagram handle) and an untouched X card.
@@ -145,7 +154,7 @@ test("an idea in a copy's composer reads its chip as the contact's handle on tha
   await expect(editor.getByText('@ridgeline.bsky.social', { exact: true })).toHaveCount(2);
 });
 
-test("a copy's chip of a contact without a handle there is yellow until the handle is added on the contact's page it opens inside the sheet, and Send now locks it until it's marked as not sent, the last unsent card sent from the bottom", async ({
+test("a copy's chip of a contact without a handle there is yellow until the handle is added in Edit contact from the contact's page it opens inside the sheet, and Send now locks it until it's marked as not sent, the last unsent card sent from the bottom", async ({
   page,
 }) => {
   await fromPostMenu(page, CHIP_POST, 'Send to channels');
@@ -161,9 +170,13 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   await button(editor, 'Back').click();
 
   await button(card, 'Sam Ridge, no handle').click();
-  // The contact's page, pushed inside the sheet: the handle typed there is kept on the way back.
-  await page.getByRole('textbox', { name: 'Instagram', exact: true }).fill('samridge.pics');
-  await button(page, 'Back').last().click();
+  // The contact's page, pushed inside the sheet: the handle saved in its Edit is kept on the way back.
+  const contact = page.getByTestId('contact-screen').last();
+  const edit = await openContactEdit(page);
+  await edit.getByRole('textbox', { name: 'Instagram', exact: true }).fill('samridge.pics');
+  await button(edit, 'Save').click();
+  await expect(edit).toBeHidden();
+  await button(contact, 'Back').click();
   await expect(button(card, '@samridge.pics')).toBeVisible();
   await expect(card.getByText('Missing handle', { exact: true })).toBeHidden();
 

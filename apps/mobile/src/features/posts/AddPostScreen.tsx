@@ -1,12 +1,11 @@
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 
-import leaveWithNewPostSheet from './leaveWithNewPostSheet';
-
 import PostEditor from '@/features/posts/PostEditor';
 import type { PostEditorPost } from '@/features/posts/draft/draftFromPost';
 import type { EditedPost } from '@/features/posts/draft/postData';
 import useSeedOrClose from '@/hooks/useSeedOrClose';
 import listParam from '@/lib/listParam';
+import popWithRouteBelow from '@/lib/popWithRouteBelow';
 import type { PostCopyFields } from '@/providers/posts/PostsContext';
 import usePosts from '@/providers/posts/usePosts';
 import { schema } from '@/sync/db/client';
@@ -45,7 +44,7 @@ export default function AddPostScreen() {
         console.error("Couldn't mark the post as reposted", error);
       }
     }
-    return leaveWithNewPostSheet(navigation);
+    return popWithRouteBelow(navigation, (route) => route.name === '(new-post)');
   }
 
   if (!seed) return null;

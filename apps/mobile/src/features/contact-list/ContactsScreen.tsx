@@ -143,7 +143,7 @@ export default function ContactsScreen() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View testID="contacts-screen" style={{ flex: 1 }}>
       <FloatingHeader title="Contacts" scrollY={scrollY} onAdd={() => router.navigate('/new-contact')} />
       <Animated.FlatList
         ref={attachList}

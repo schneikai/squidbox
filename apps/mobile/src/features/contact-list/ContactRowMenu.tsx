@@ -8,8 +8,7 @@ import useContacts from '@/providers/contacts/useContacts';
 import useDeleteContact from '@/providers/contacts/useDeleteContact';
 
 /**
- * A contact row's menu: edit (the contact screen, which saves as you type), favorite, add to a list,
- * delete. `trigger` (MenuButton's) is the row, which opens it on a long press.
+ * A contact row's menu: edit (Edit contact, a draft sheet), favorite, add to a list, delete. `trigger` (MenuButton's) is the row, which opens it on a long press.
  */
 type ContactRowMenuProps = {
   contact: Pick<ContactRecord, 'id' | 'name' | 'isFavorite'>;
@@ -22,7 +21,7 @@ export default function ContactRowMenu({ contact, trigger }: ContactRowMenuProps
 
   return (
     <MenuButton accessibilityLabel={`${contact.name} options`} trigger={trigger}>
-      <MenuOption label="Edit contact" icon="edit" onPress={() => router.navigate(`/contact/${contact.id}`)} />
+      <MenuOption label="Edit contact" icon="edit" onPress={() => router.navigate(`/contact/${contact.id}/edit`)} />
       <MenuOption
         label={contact.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         icon="heart"

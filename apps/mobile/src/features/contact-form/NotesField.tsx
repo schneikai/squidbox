@@ -10,10 +10,9 @@ const MIN_HEIGHT = lineHeights.reading * 3 + space.md * 2;
 type NotesFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
-  onBlur?: () => void;
 };
 
-export default function NotesField({ value, onChangeText, onBlur }: NotesFieldProps) {
+export default function NotesField({ value, onChangeText }: NotesFieldProps) {
   return (
     <TextInput
       variant="field"
@@ -22,7 +21,6 @@ export default function NotesField({ value, onChangeText, onBlur }: NotesFieldPr
       minHeight={MIN_HEIGHT}
       value={value}
       onChangeText={onChangeText}
-      onBlur={onBlur}
       placeholder="Add a note…"
       accessibilityLabel="Notes"
       maxLength={CONTACT_LIMITS.notes}
