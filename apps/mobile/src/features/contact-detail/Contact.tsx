@@ -76,11 +76,7 @@ export default function Contact({ contact }: ContactProps) {
               onPress={handleToggleFavorite}
               accessibilityLabel={contact.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             />
-            <Button
-              variant="primary"
-              label="Edit"
-              onPress={() => router.navigate(`/contact/${contact.id}/edit`)}
-            />
+            <Button variant="primary" label="Edit" onPress={() => router.navigate(`/contact/${contact.id}/edit`)} />
           </>
         }
       />
