@@ -157,9 +157,7 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   const editor = page.getByTestId('channel-copy-editor');
   // Yellow in its composer too, with a note saying what that means.
   await expect(button(postText(editor), 'Sam Ridge')).toHaveCSS('background-color', WARNING_FILL);
-  await expect(
-    editor.getByText('Missing handle: the name goes out as plain text. Tap it to add one.', { exact: true }),
-  ).toBeVisible();
+  await expect(editor.getByText('Missing handle. Tap the name to add one.', { exact: true })).toBeVisible();
   await button(editor, 'Back').click();
 
   await button(card, 'Sam Ridge, no handle').click();

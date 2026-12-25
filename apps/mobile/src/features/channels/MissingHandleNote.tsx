@@ -10,7 +10,7 @@ type MissingHandleNoteProps = {
 
 /**
  * The warning for a channel copy whose text mentions a contact without a handle on the channel,
- * the yellow chip's: the name goes out as plain text (textForChannel), and a tap on the chip adds one. Nothing without such a
+ * the yellow chip's (its name goes out as plain text, textForChannel), and in the composer that a tap on the chip adds one. Nothing without such a
  * mention. style is for layout only.
  */
 export default function MissingHandleNote({ missingCount, isShort = false, style }: MissingHandleNoteProps) {
@@ -18,8 +18,6 @@ export default function MissingHandleNote({ missingCount, isShort = false, style
 
   const isOne = missingCount === 1;
   const label = isOne ? 'Missing handle' : 'Missing handles';
-  const meaning = isOne
-    ? 'the name goes out as plain text. Tap it to add one.'
-    : 'the names go out as plain text. Tap a name to add its handle.';
-  return <WarningNote style={style}>{isShort ? label : `${label}: ${meaning}`}</WarningNote>;
+  const fix = isOne ? 'Tap the name to add one.' : 'Tap a name to add one.';
+  return <WarningNote style={style}>{isShort ? label : `${label}. ${fix}`}</WarningNote>;
 }
