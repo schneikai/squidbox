@@ -84,7 +84,7 @@ describe('routes', () => {
   // copy of the contact page, a bare `/contact/<id>` opens a sheet's copy (the first by file order).
   it('opens a contact from New contact in the main app only by the (main) path', () => {
     const from = ['(new-contact)', 'new-contact'];
-    expect(resolve('/contact/c1', from)).toBe('(compare)/contact/[contactId]/index');
+    expect(resolve('/contact/c1', from)).toBe('(add-contacts)/contact/[contactId]/index');
     expect(resolve('/(main)/contact/c1', from)).toBe('(main)/contact/[contactId]/index');
   });
 
