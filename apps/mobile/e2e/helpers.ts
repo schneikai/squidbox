@@ -83,6 +83,34 @@ export async function withDialog(page: Page, handle: (dialog: Dialog) => Promise
   await Promise.all([page.waitForEvent('dialog').then(handle), action()]);
 }
 
+// Runs `action`, accepts the one alert it shows (withDialog), and returns a check that no other alert
+// came after it. The check waits a moment first: an alert can come once a screen under it is back in
+// focus.
+export async function acceptOnlyDialog(page: Page, action: () => Promise<void>) {
+  const later: string[] = [];
+  await withDialog(
+    page,
+    async (dialog) => {
+      page.on('dialog', async (next) => {
+        later.push(next.message());
+        await next.dismiss();
+      });
+      await dialog.accept();
+    },
+    action,
+  );
+  return async () => {
+    await page.waitForTimeout(1000);
+    expect(later).toEqual([]);
+  };
+}
+
+// Opens Edit contact from the contact's page on top, and returns its sheet.
+export async function openContactEdit(page: Page) {
+  await button(page.getByTestId('contact-screen').last(), 'Edit').click();
+  return page.getByTestId('edit-contact-sheet');
+}
+
 // The text of an editor's `index`th post: the mention field (on the web a contentEditable), named by
 // its placeholder.
 export function postText(scope: Page | Locator, index = 0) {

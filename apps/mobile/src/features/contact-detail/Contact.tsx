@@ -41,7 +41,8 @@ type ContactProps = { contact: schema.ContactRow };
 // under it, its note, the handles that hold something (a tap opens the profile, or a WhatsApp chat for
 // the phone), its places and the lists it is in, then the photos, albums and posts it is on. The heart,
 // Edit (Edit contact, a draft sheet, or pushed inside the sheet the page is in) and ⋯ share the
-// header's pill. An empty section is left out.
+// header's pill. Empty handles, an empty note and no places are left out; Lists, Photos, Albums
+// and Posts say when they are empty.
 export default function Contact({ contact }: ContactProps) {
   const navigation = useNavigation();
   const haptics = useHaptics();
@@ -98,11 +99,9 @@ export default function Contact({ contact }: ContactProps) {
           {subtitle}
         </Text>
         {!!contact.notes && (
-          <View style={styles.notes}>
-            <Text variant="hint" style={styles.note}>
-              {contact.notes}
-            </Text>
-          </View>
+          <Text variant="hint" style={styles.note}>
+            {contact.notes}
+          </Text>
         )}
 
         <HandleRowsCard contact={contact} style={styles.handles} />
@@ -170,12 +169,10 @@ const styles = StyleSheet.create({
     marginTop: space.xs,
     textAlign: 'center',
   },
-  note: {
-    textAlign: 'center',
-  },
   // Closer to the line above than the page's gap, as an album's notes sit under its details.
-  notes: {
+  note: {
     marginTop: space.sm,
+    textAlign: 'center',
   },
   handles: {
     marginTop: layout.sectionGap,

@@ -2,14 +2,14 @@ import { CONTACT_LIMITS, type ContactPlace, formatPlace } from '@squidbox/shared
 import { Fragment, useState } from 'react';
 
 import SuggestionField from './SuggestionField';
-import autofillPlace from './autofillPlace';
-import type { CitySuggestion } from './citySuggestions';
-import { EMPTY_PLACE } from './contactFields';
-import usePlaceSuggestions from './usePlaceSuggestions';
 
 import Card from '@/components/Card';
 import Divider from '@/components/Divider';
 import EditSheet from '@/components/EditSheet';
+import autofillPlace from '@/features/contact-detail/autofillPlace';
+import type { CitySuggestion } from '@/features/contact-detail/citySuggestions';
+import { EMPTY_PLACE } from '@/features/contact-detail/contactFields';
+import usePlaceSuggestions from '@/features/contact-detail/usePlaceSuggestions';
 import useEditSheet from '@/hooks/useEditSheet';
 import confirmAsync from '@/utils/confirmAsync';
 import storedPlace from '@/utils/contacts/storedPlace';

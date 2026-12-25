@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import type { EditSheetProps } from '@/components/EditSheet';
+import useCloseWhen from '@/hooks/useCloseWhen';
 import useDiscardGuard from '@/hooks/useDiscardGuard';
 import useHaptics from '@/hooks/useHaptics';
 import { requestSync } from '@/sync/worker';
@@ -20,6 +21,7 @@ export type EditSheetOptions = {
   syncsItself?: boolean;
   isBusy?: boolean;
   text?: string;
+  isGone?: boolean;
 };
 
 /**
@@ -27,8 +29,8 @@ export type EditSheetOptions = {
  * Add for a new item (`isNew`) or Save, on while the item `isValid` and, for Save, `isDirty`; it runs
  * `save()` once and closes the sheet, and × closes it. Leaving while `isDirty` asks first
  * (useDiscardGuard; `confirmDiscard()` asks before another action that would drop the changes).
- * `leave(navigate)` closes the sheet without asking, for a reason that isn't a write (the item is
- * gone).
+ * Once the item `isGone` (deleted on another device, say) the sheet closes without asking, and says
+ * nothing: the screen under it says why. Not while its own write runs, which leaves by itself.
  *
  * `finish(write, failure)` is every last write of the sheet (Add/Save, Delete, Duplicate): it runs
  * `write()`, then syncs (unless the store the sheet writes to syncs by itself, `syncsItself`) and
@@ -48,6 +50,7 @@ export default function useEditSheet({
   syncsItself = false,
   isBusy = false,
   text,
+  isGone = false,
 }: EditSheetOptions) {
   const navigation = useNavigation();
   const haptics = useHaptics();
@@ -57,7 +60,8 @@ export default function useEditSheet({
   // A ref, not state: two taps in one frame both see the state from before the first.
   const busyRef = useRef(false);
   const isSaving = isWriting || isBusy;
-  const { leave, confirmDiscard } = useDiscardGuard(isDirty, isSaving);
+  const { leave, confirmDiscard } = useDiscardGuard(isDirty && !isGone, isSaving);
+  useCloseWhen(isGone && !isSaving);
 
   function release() {
     busyRef.current = false;
@@ -95,5 +99,5 @@ export default function useEditSheet({
     onCancel: () => navigation.goBack(),
   };
 
-  return { sheetProps, notice, finish, confirmDiscard, leave };
+  return { sheetProps, notice, finish, confirmDiscard };
 }

@@ -71,7 +71,7 @@ export default function NewContactScreen() {
     <EditSheet {...sheetProps} title="New contact" testID="new-contact-sheet">
       <QuickAddBar />
       {matches.length > 0 && <DuplicatesCard matches={matches} onOpen={handleOpenDuplicate} />}
-      <ContactForm stepsPath="/new-contact" isDuplicate={(field) => sharedFields.has(field)} />
+      <ContactForm isDuplicate={(field) => sharedFields.has(field)} />
     </EditSheet>
   );
 }

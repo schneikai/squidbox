@@ -9,7 +9,9 @@ import { type ReactNode, useMemo } from 'react';
 
 import ContactsContext, { type ContactsContextValue } from './ContactsContext';
 
+import type { LibraryPaths } from '@/library/libraryPaths';
 import useOpenLibrary from '@/library/useOpenLibrary';
+import { CONTACT_DELETED } from '@/providers/contacts/contactDeletedMessage';
 import makeAvatarAsync from '@/providers/contacts/makeAvatarAsync';
 import * as lists from '@/sync/contactListsRepository';
 import * as contacts from '@/sync/contactsRepository';
@@ -52,10 +54,8 @@ export default function ContactsProvider({ children }: ContactsProviderProps) {
         let avatarError: unknown = null;
         if (avatarUri) {
           try {
-            avatarFilename = newAvatarFilename(record.id);
-            await makeAvatarAsync(avatarUri, avatarFilename, library);
+            avatarFilename = await makeNewAvatar(record.id, avatarUri, library);
           } catch (error) {
-            avatarFilename = null;
             avatarError = error;
           }
         }
@@ -74,22 +74,18 @@ export default function ContactsProvider({ children }: ContactsProviderProps) {
       toggleFavoriteContact: (id) => written((tx) => contacts.toggleFavorite(tx, id)),
       // Edit contact's Save, in one write (contacts.edit): the changed fields, the photo (`avatar`: a
       // uri to make the new one from, null to remove it) and the lists it joins and leaves. A new photo
-      // is made first, under a new name (newAvatarFilename), so a record never names a file that isn't
+      // is made first, under a new name (makeNewAvatar), so a record never names a file that isn't
       // there and a device holding the old one never shows it for the new; the sync uploads it before
       // it pushes the contact. The photo it replaces is read in the same write, so of two quick changes
       // each deletes the one it replaced, and none is left behind. A contact gone meanwhile throws.
       updateContact: async (id, { fields, avatar, lists }) => {
-        let avatarFilename = avatar;
-        if (avatar) {
-          avatarFilename = newAvatarFilename(id);
-          await makeAvatarAsync(avatar, avatarFilename, library);
-        }
+        const avatarFilename = avatar ? await makeNewAvatar(id, avatar, library) : avatar;
         const replaced = await written((tx) => contacts.edit(tx, id, { fields, avatarFilename, lists }, getNewItemId));
         if (replaced === undefined) {
           if (avatarFilename) deleteAvatar(avatarFilename, library);
-          throw new Error('This contact was deleted');
+          throw new Error(CONTACT_DELETED);
         }
-        if (avatarFilename !== undefined && replaced && replaced !== avatarFilename) deleteAvatar(replaced, library);
+        if (replaced) deleteAvatar(replaced, library);
       },
       setContactDeleted: (id) => written((tx) => contacts.deleteContact(tx, id)),
       // Brings a deleted contact back (Deleted's rows) where it was: its photo, lists and tags.
@@ -141,7 +137,10 @@ export default function ContactsProvider({ children }: ContactsProviderProps) {
   return <ContactsContext.Provider value={value}>{children}</ContactsContext.Provider>;
 }
 
-// A contact's photo's name, new for every photo: `avatar-<contactId>-<new id>.jpg`.
-function newAvatarFilename(contactId: string): string {
-  return `avatar-${contactId}-${getNewItemId()}.jpg`;
+// Makes a contact's photo from `uri` (makeAvatarAsync) under a name new for every photo,
+// `avatar-<contactId>-<new id>.jpg`, and resolves to that name.
+async function makeNewAvatar(contactId: string, uri: string, library: LibraryPaths): Promise<string> {
+  const avatarFilename = `avatar-${contactId}-${getNewItemId()}.jpg`;
+  await makeAvatarAsync(uri, avatarFilename, library);
+  return avatarFilename;
 }

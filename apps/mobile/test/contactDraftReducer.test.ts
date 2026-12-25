@@ -74,12 +74,7 @@ describe('contactDraftReducer', () => {
   });
 
   it('a fill in a draft keeps its lists, its stored photo and its seed', () => {
-    const seeded: ContactDraftState = {
-      ...initialContactDraftState(),
-      listIds: ['hikes'],
-      avatarFilename: 'avatar-c1-a.jpg',
-      seed: { draft: initialContactDraftState().draft, listIds: ['hikes'], avatarFilename: 'avatar-c1-a.jpg' },
-    };
+    const seeded = initialContactDraftState({ name: 'Maya', avatarFilename: 'avatar-c1-a.jpg' }, ['hikes']);
     const filled = run([fill({ name: 'Maya Lindqvist' }), { type: 'undoFill' }], seeded);
     expect(filled).toMatchObject({ listIds: ['hikes'], avatarFilename: 'avatar-c1-a.jpg', seed: seeded.seed });
   });

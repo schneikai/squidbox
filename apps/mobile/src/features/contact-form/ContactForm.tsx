@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
+import ContactAvatarPicker from './ContactAvatarPicker';
+import HandleField from './HandleField';
+import HandleFieldsCard from './HandleFieldsCard';
+import ListsField from './ListsField';
+import NotesField from './NotesField';
 import useContactDraft from './useContactDraft';
 
 import ScreenSectionHeader from '@/components/ScreenSectionHeader';
-import ContactAvatarPicker from '@/features/contact-detail/ContactAvatarPicker';
-import HandleField from '@/features/contact-detail/HandleField';
-import HandleFieldsCard from '@/features/contact-detail/HandleFieldsCard';
-import ListsField from '@/features/contact-detail/ListsField';
-import NotesField from '@/features/contact-detail/NotesField';
 import PlacesField from '@/features/contact-detail/PlacesField';
 import type { HandleFormField } from '@/features/contact-detail/contactFields';
 import useContactListRows from '@/features/contact-list/useContactListRows';
@@ -17,18 +17,27 @@ import { space } from '@/styles/designTokens';
 /**
  * A contact's form, New contact's and Edit contact's, on the draft around it (useContactDraft): the
  * photo, the name with the handles and phone, a note, places, and the lists it is in. A place, the
- * lists and the photo's crop are steps pushed inside the sheet, at `stepsPath` (`/new-contact`, or
- * `/contact/<id>/edit`): `place?index=`, `lists` and `crop-photo`. The fields a fill filled carry its
- * mark (only New contact fills), and `isDuplicate(field)` marks one another contact has too.
+ * lists and the photo's crop are steps pushed inside the sheet, at the draft's `stepsPath`. The
+ * fields a fill filled carry its mark (only New contact fills), and `isDuplicate(field)` marks one
+ * another contact has too.
  */
 type ContactFormProps = {
-  stepsPath: string;
   isDuplicate?: (field: HandleFormField | 'name') => boolean;
 };
 
-export default function ContactForm({ stepsPath, isDuplicate }: ContactFormProps) {
-  const { draft, setField, avatarUri, setAvatarUri, avatarFilename, removePhoto, listIds, setListIds, fill } =
-    useContactDraft();
+export default function ContactForm({ isDuplicate }: ContactFormProps) {
+  const {
+    stepsPath,
+    draft,
+    setField,
+    avatarUri,
+    setAvatarUri,
+    avatarFilename,
+    removePhoto,
+    listIds,
+    setListIds,
+    fill,
+  } = useContactDraft();
   const lists = useContactListRows({ withMembers: false });
   const selectedLists = (lists ?? []).filter((list) => listIds.includes(list.id));
 
@@ -41,7 +50,6 @@ export default function ContactForm({ stepsPath, isDuplicate }: ContactFormProps
       <ContactAvatarPicker
         contact={{ name: draft.name, avatarFilename }}
         uri={avatarUri}
-        cropPath={`${stepsPath}/crop-photo`}
         onPick={setAvatarUri}
         onRemove={removePhoto}
         style={styles.photo}

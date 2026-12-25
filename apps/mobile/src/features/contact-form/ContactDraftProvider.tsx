@@ -4,13 +4,14 @@ import ContactDraftContext, { type ContactDraftValue } from './ContactDraftConte
 import contactDraftChanges from './contactDraftChanges';
 import contactDraftReducer, { type ContactDraftState } from './contactDraftReducer';
 
-type ContactDraftProviderProps = { initial: ContactDraftState; children: ReactNode };
+type ContactDraftProviderProps = { initial: ContactDraftState; stepsPath: string; children: ReactNode };
 
 /**
  * A contact's draft, shared by a sheet's steps (the form and its Location, Lists and photo crop
  * steps), New contact's and Edit contact's alike, started from `initial` (initialContactDraftState):
  * the fields as typed (contactDraft), the picked photo's `avatarUri` and the stored one it keeps
- * (`avatarFilename`), the chosen `listIds`, and what it would write (`changes`).
+ * (`avatarFilename`), the chosen `listIds`, and what it would write (`changes`). `stepsPath` is where
+ * the sheet's steps are pushed (`/new-contact`, or `/contact/<id>/edit`).
  *
  * The fill and its Undo (`fillFields`, `fill`, `undoFill`) are New contact's quick adds; Edit contact
  * never dispatches them. They live in the one reducer because a fill lands on the same draft: the last
@@ -19,7 +20,7 @@ type ContactDraftProviderProps = { initial: ContactDraftState; children: ReactNo
  * only the fields still as filled and the photo while it is still the fill's, so an edit made since
  * stays (contactDraftReducer).
  */
-export default function ContactDraftProvider({ initial, children }: ContactDraftProviderProps) {
+export default function ContactDraftProvider({ initial, stepsPath, children }: ContactDraftProviderProps) {
   const [state, dispatch] = useReducer(contactDraftReducer, initial);
 
   // Made once: they only dispatch.
@@ -38,8 +39,17 @@ export default function ContactDraftProvider({ initial, children }: ContactDraft
 
   const value = useMemo<ContactDraftValue>(() => {
     const { draft, fill, avatarUri, avatarFilename, listIds } = state;
-    return { ...actions, draft, fill, avatarUri, avatarFilename, listIds, changes: contactDraftChanges(state) };
-  }, [actions, state]);
+    return {
+      ...actions,
+      stepsPath,
+      draft,
+      fill,
+      avatarUri,
+      avatarFilename,
+      listIds,
+      changes: contactDraftChanges(state),
+    };
+  }, [actions, state, stepsPath]);
 
   return <ContactDraftContext.Provider value={value}>{children}</ContactDraftContext.Provider>;
 }

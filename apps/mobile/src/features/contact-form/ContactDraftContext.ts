@@ -8,6 +8,8 @@ import type { ContactDraft, FillSource } from '@/features/contact-detail/contact
 type FieldsFor = (draft: ContactDraft) => Partial<ContactDraft>;
 
 export type ContactDraftValue = {
+  // Where the sheet's steps are pushed: `place?index=`, `lists` and `crop-photo` under it.
+  stepsPath: string;
   draft: ContactDraft;
   setField: <F extends keyof ContactDraft>(field: F, value: ContactDraft[F]) => void;
   // Fills the fields `fieldsFor` returns for the draft as it is then over it, and `photoUri` while no

@@ -1,6 +1,5 @@
-import IconRowsCard from './IconRowsCard';
-
 import Button from '@/components/Button';
+import IconRowsCard from '@/features/contact-detail/IconRowsCard';
 
 type ContactListName = { id: string; name: string };
 
@@ -25,8 +24,7 @@ export default function ListsField({ lists, onRemove, onAdd }: ListsFieldProps) 
           <Button icon="close" onPress={() => onRemove(list)} accessibilityLabel={`Remove from ${list.name}`} />
         ),
       }))}
-      addLabel="Add to list"
-      onAdd={onAdd}
+      add={{ label: 'Add to list', onPress: onAdd }}
     />
   );
 }

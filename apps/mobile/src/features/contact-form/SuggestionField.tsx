@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import LabelledInputRow from './LabelledInputRow';
-import { LABELLED_INPUT_TEXT_INSET } from './LabelledRow';
 import shownSuggestions, { type Suggestion } from './shownSuggestions';
 
 import Chip from '@/components/Chip';
 import ChipRow from '@/components/ChipRow';
 import type { TextInputProps } from '@/components/TextInput';
+import { LABELLED_INPUT_TEXT_INSET } from '@/features/contact-detail/LabelledRow';
 import keepFocusOnPress from '@/lib/keepFocusOnPress';
 import { layout, space } from '@/styles/designTokens';
 

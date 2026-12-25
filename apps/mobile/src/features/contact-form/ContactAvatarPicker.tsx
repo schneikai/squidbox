@@ -1,5 +1,7 @@
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import useContactDraft from './useContactDraft';
+
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
 import MenuButton from '@/components/MenuButton';
@@ -14,28 +16,21 @@ const PLACEHOLDER = sizes.avatar.hero; // as big as the photo it stands for, and
 /**
  * A contact form's photo (New contact, Edit contact): a camera on a disc until there is a name or a
  * photo (the picture at `uri`, else the contact's stored one), then the avatar, with Add photo under
- * it. The circle and the link pick one photo, choose its square in the crop step at `cropPath`
+ * it. The circle and the link pick one photo, choose its square in the draft's crop step
  * (usePhotoCrop, pushed inside the sheet) and hand that one's uri to `onPick`. Once it has a photo
- * the link reads Change photo, and with `onRemove` it opens a menu of Choose photo and Remove photo.
+ * the link reads Change photo and opens a menu of Choose photo and Remove photo (`onRemove`).
  */
 type ContactAvatarPickerProps = {
   contact: ContactAvatarProps['contact'];
   uri: string | null;
-  cropPath: string;
   onPick: (uri: string) => void;
-  onRemove?: () => void;
+  onRemove: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
-export default function ContactAvatarPicker({
-  contact,
-  uri,
-  cropPath,
-  onPick,
-  onRemove,
-  style,
-}: ContactAvatarPickerProps) {
+export default function ContactAvatarPicker({ contact, uri, onPick, onRemove, style }: ContactAvatarPickerProps) {
   const { openPhotoCrop } = usePhotoCrop();
+  const { stepsPath } = useContactDraft();
   const hasPhoto = !!uri || !!contact.avatarFilename;
   const isBlank = !hasPhoto && !contact.name.trim();
 
@@ -44,7 +39,7 @@ export default function ContactAvatarPicker({
     const [picked] =
       (await pickImageFromMediaLibrary({ mediaTypes: ['images'], allowsMultipleSelection: false })) ?? [];
     if (!picked) return;
-    const cropped = await openPhotoCrop(picked, cropPath);
+    const cropped = await openPhotoCrop(picked, `${stepsPath}/crop-photo`);
     if (cropped) onPick(cropped);
   }
 
@@ -65,7 +60,7 @@ export default function ContactAvatarPicker({
           <ContactAvatar contact={contact} uri={uri} size="hero" />
         )}
       </Pressable>
-      {hasPhoto && onRemove ? (
+      {hasPhoto ? (
         <MenuButton
           accessibilityLabel="Change photo"
           trigger={({ toggle }) => <Button label="Change photo" onPress={toggle} style={styles.link} />}

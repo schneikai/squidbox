@@ -17,8 +17,8 @@ type IconRow = {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  /** 'chevron' for a row that opens, a button (like ×) that sits in a 44 pt slot, or null for none. */
-  trailing: 'chevron' | ReactNode;
+  /** 'chevron' for a row that opens, or a button (like ×) that sits in a 44 pt slot; none without it. */
+  trailing?: 'chevron' | ReactNode;
   /** A mark before the trailing chevron or button (the assistant's sparkle on a place it filled). */
   mark?: ReactNode;
 };
@@ -26,21 +26,18 @@ type IconRow = {
 /**
  * A card of rows that each lead with the same icon (a contact's places and lists): a title, an
  * optional detail line under it, a trailing chevron or button (or none, read-only), lines between
- * the rows inset to the text, and the add row at the card's end (left out without `addLabel` and
- * `onAdd`), with a line above it too. `twoLine` rows are tall enough for a detail line; one-line rows
+ * the rows inset to the text, and the `add` row at the card's end (left out without it), with a line
+ * above it too. `twoLine` rows are tall enough for a detail line; one-line rows
  * cut a long title.
  */
 type IconRowsCardProps = {
   icon: IconName;
   rows: readonly IconRow[];
   twoLine?: boolean;
-  addLabel?: string;
-  onAdd?: () => void;
+  add?: { label: string; onPress: () => void };
 };
 
-export default function IconRowsCard({ icon, rows, twoLine = false, addLabel, onAdd }: IconRowsCardProps) {
-  const hasAddRow = addLabel !== undefined && !!onAdd;
-
+export default function IconRowsCard({ icon, rows, twoLine = false, add }: IconRowsCardProps) {
   return (
     <Card>
       {rows.map((row, index) => {
@@ -73,11 +70,11 @@ export default function IconRowsCard({ icon, rows, twoLine = false, addLabel, on
                 <Icon name="chevron-right" size={sizes.iconSmall} color={colors.text.tertiary} />
               )}
             </Pressable>
-            {(hasAddRow || index < rows.length - 1) && <Divider style={styles.divider} />}
+            {(!!add || index < rows.length - 1) && <Divider style={styles.divider} />}
           </View>
         );
       })}
-      {hasAddRow && <AddRow label={addLabel} onPress={onAdd} />}
+      {add && <AddRow label={add.label} onPress={add.onPress} />}
     </Card>
   );
 }

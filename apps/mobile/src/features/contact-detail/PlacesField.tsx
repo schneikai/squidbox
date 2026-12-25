@@ -34,12 +34,11 @@ export default function PlacesField({ places, onEdit, onAdd, filledIndex }: Plac
           onPress: onEdit && (() => onEdit(index)),
           accessibilityLabel: formatPlace(place),
           accessibilityHint: onEdit ? 'Edits the location' : undefined,
-          trailing: onEdit ? 'chevron' : null,
+          trailing: onEdit && 'chevron',
           mark: index === filledIndex ? <FillMark /> : undefined,
         };
       })}
-      addLabel={onAdd && places.length < CONTACT_LIMITS.places ? 'Add location' : undefined}
-      onAdd={onAdd}
+      add={onAdd && places.length < CONTACT_LIMITS.places ? { label: 'Add location', onPress: onAdd } : undefined}
     />
   );
 }

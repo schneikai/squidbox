@@ -6,6 +6,7 @@ import AssetGrid from '@/features/asset-list/AssetGrid';
 import assetHref from '@/features/asset-list/assetHref';
 import useCloseWhenGone from '@/hooks/useCloseWhenGone';
 import useScreenPadding from '@/hooks/useScreenPadding';
+import { CONTACT_DELETED } from '@/providers/contacts/contactDeletedMessage';
 import { schema } from '@/sync/db/client';
 import assetQuery from '@/sync/queries/assetQuery';
 import { useLiveRecord } from '@/sync/useLiveRecord';
@@ -16,7 +17,7 @@ export default function ContactPhotosScreen() {
   const { contactId } = useLocalSearchParams<{ contactId: string }>();
   const navigation = useNavigation();
   const contact = useLiveRecord(schema.contacts, contactId);
-  useCloseWhenGone(contact, 'This contact was deleted');
+  useCloseWhenGone(contact, CONTACT_DELETED);
   const { paddingTop, paddingBottom } = useScreenPadding('detail');
   const query = assetQuery({ scope: { contactId } });
   const { rows, readAt, loadMore } = usePagedQuery<schema.AssetRow>(query, 150, { withReadAt: true });

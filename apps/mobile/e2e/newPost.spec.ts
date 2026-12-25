@@ -2,16 +2,17 @@ import type { Page } from 'playwright/test';
 
 import { expect, test } from './fixtures';
 import {
+  acceptOnlyDialog,
   addContact,
   button,
   expectPostText,
+  openContactEdit,
   openTab,
   pickFromSquidbox,
   postCards,
   postText,
   swipeLeft,
   uniqueName,
-  withDialog,
 } from './helpers';
 
 // Writes a new post with two photos from the library and adds it. The editor opens from the New
@@ -73,8 +74,7 @@ test("typing @ and part of a name suggests the contact, a tap puts its chip in t
   const contact = page.getByTestId('contact-screen').last();
   await expect(contact.getByRole('heading', { name: 'Maya Lindqvist', exact: true })).toBeVisible();
   // Its Edit pushes inside the editor's sheet, with Back.
-  await button(contact, 'Edit').click();
-  const edit = page.getByTestId('edit-contact-sheet');
+  const edit = await openContactEdit(page);
   await expect(button(edit, 'Back')).toBeVisible();
   await expect(button(edit, 'Close')).toHaveCount(0);
   await button(edit, 'Back').click();
@@ -102,27 +102,13 @@ test("Delete contact in Edit contact inside the editor returns to the editor's d
     .getByRole('button', { name: new RegExp(`^${name}`) })
     .click();
   await button(text, name).click();
-  await button(page.getByTestId('contact-screen').last(), 'Edit').click();
-  const edit = page.getByTestId('edit-contact-sheet');
-  const unexpected: string[] = [];
-
-  await withDialog(
-    page,
-    async (dialog) => {
-      page.on('dialog', async (later) => {
-        unexpected.push(later.message());
-        await later.dismiss();
-      });
-      await dialog.accept();
-    },
-    () => button(edit, 'Delete contact').click(),
-  );
+  const edit = await openContactEdit(page);
+  const expectNoMoreDialogs = await acceptOnlyDialog(page, () => button(edit, 'Delete contact').click());
 
   await expect(edit).toBeHidden();
   await expect(editor).toBeVisible();
   await expect(text).toContainText('With ');
-  await page.waitForTimeout(1000);
-  expect(unexpected).toEqual([]);
+  await expectNoMoreDialogs();
 });
 
 test("a tap on a photo in the editor opens it, and a swipe goes to the post's next photo, not the library's", async ({

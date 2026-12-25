@@ -8,7 +8,7 @@ export const unstable_settings = { anchor: 'new-contact/index' };
 
 export default function NewContactLayout() {
   return (
-    <ContactDraftProvider initial={initialContactDraftState()}>
+    <ContactDraftProvider initial={initialContactDraftState()} stepsPath="/new-contact">
       <SheetStack />
     </ContactDraftProvider>
   );

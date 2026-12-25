@@ -1,7 +1,16 @@
 import type { BrowserContext, Locator, Page } from 'playwright/test';
 
 import { expect, test } from './fixtures';
-import { allowClipboard, button, clipboard, openPost, postCards, postText, withDialog } from './helpers';
+import {
+  allowClipboard,
+  button,
+  clipboard,
+  openContactEdit,
+  openPost,
+  postCards,
+  postText,
+  withDialog,
+} from './helpers';
 
 // The mock post that mentions Sam Ridge by chip, with a sent Bluesky copy of his own, an unsent
 // Instagram one that shows the post (Sam has no Instagram handle) and an untouched X card.
@@ -163,8 +172,7 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   await button(card, 'Sam Ridge, no handle').click();
   // The contact's page, pushed inside the sheet: the handle saved in its Edit is kept on the way back.
   const contact = page.getByTestId('contact-screen').last();
-  await button(contact, 'Edit').click();
-  const edit = page.getByTestId('edit-contact-sheet');
+  const edit = await openContactEdit(page);
   await edit.getByRole('textbox', { name: 'Instagram', exact: true }).fill('samridge.pics');
   await button(edit, 'Save').click();
   await expect(edit).toBeHidden();

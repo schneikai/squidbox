@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import HandleField, { type HandleFieldProps } from './HandleField';
-import { type ContactDraft, HANDLE_FIELDS, type HandleFormField } from './contactFields';
 
 import Card from '@/components/Card';
 import Divider from '@/components/Divider';
+import { type ContactDraft, HANDLE_FIELDS, type HandleFormField } from '@/features/contact-detail/contactFields';
 
 /**
  * A contact form's card of handles and phone number (HANDLE_FIELDS), one HandleField row each, from

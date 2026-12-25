@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import LabelledRow from './LabelledRow';
-
 import TextInput, { type TextInputProps } from '@/components/TextInput';
+import LabelledRow from '@/features/contact-detail/LabelledRow';
 import { space } from '@/styles/designTokens';
 
 /**

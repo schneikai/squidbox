@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
+import PlaceEditor from './PlaceEditor';
 import useContactDraft from './useContactDraft';
 
-import PlaceEditor from '@/features/contact-detail/PlaceEditor';
 import { placeIndex } from '@/features/contact-detail/contactFields';
 import placesWith from '@/utils/contacts/placesWith';
 

@@ -1,12 +1,12 @@
 import { CONTACT_LIMITS } from '@squidbox/shared';
 
-import DuplicateDot from './DuplicateDot';
-import FillMark from './FillMark';
 import LabelledInputRow from './LabelledInputRow';
-import type { HandleFormField } from './contactFields';
+import RowMark from './RowMark';
 
 import type { TextInputProps } from '@/components/TextInput';
-import RowMark from '@/features/contact-detail/RowMark';
+import DuplicateDot from '@/features/contact-detail/DuplicateDot';
+import FillMark from '@/features/contact-detail/FillMark';
+import type { HandleFormField } from '@/features/contact-detail/contactFields';
 
 // The longest text each field takes (the synced schema's limits; a handle as typed or pasted).
 const MAX_LENGTHS: Partial<Record<HandleFormField | 'name', number>> = {

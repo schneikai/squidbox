@@ -16,7 +16,8 @@ export const LABELLED_INPUT_TEXT_INSET = layout.rowInset + LABEL_WIDTH + GAP;
  * HandleRowsCard). `onPress` makes the label and the text one button (with its accessibility label
  * and hint); `trailing` sits after it, outside that button (a ⋯ in its own 44 pt slot), since a
  * button can't hold another. `endsWithButton` gives a 44 pt button at the end its slot instead of
- * the right inset.
+ * the right inset. Not SettingsList's Row: its label keeps its own width and its value sits at the
+ * row's end, while these rows' text starts at one inset in every card (LABELLED_INPUT_TEXT_INSET).
  */
 type LabelledRowProps = {
   label: string;
