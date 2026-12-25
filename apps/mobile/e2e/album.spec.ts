@@ -185,3 +185,26 @@ test("Tags in the album's menu puts a typed tag on all its photos, and a dashed 
   await openTags();
   await expect(sheet.getByText(tag, { exact: true })).toHaveCount(0);
 });
+
+test("a name in Add contacts opens the contact's page inside the sheet, and Back returns to the picks as they were", async ({
+  page,
+}) => {
+  // Sam Ridge and Theo Park are on Weekend walks' photos (seed-mock).
+  await openTab(page, 'Albums');
+  await page.getByTestId('albums-screen').getByText('Weekend walks', { exact: true }).click();
+  await page
+    .getByTestId('album-screen')
+    .getByRole('button', { name: /^Contacts: / })
+    .click();
+  const save = button(page, 'Save');
+  await expect(save).toBeDisabled();
+  await page.getByRole('button', { name: /^Theo Park/ }).click();
+  await expect(save).toBeEnabled();
+
+  await page.getByLabel('Open Sam Ridge').click();
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Sam Ridge');
+  await button(page, 'Back').last().click();
+
+  await expect(page.getByLabel('Open Sam Ridge')).toBeVisible();
+  await expect(save).toBeEnabled();
+});

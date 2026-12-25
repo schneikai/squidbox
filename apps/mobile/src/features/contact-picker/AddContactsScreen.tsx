@@ -179,6 +179,7 @@ const PickRow = memo(function PickRow({ contact, isSelected, onToggle, isFirst, 
         contact={contact}
         onPress={() => onToggle(contact.id)}
         isSelected={isSelected}
+        opensFromName
         isFirst={isFirst}
         isLast={isLast}
       />

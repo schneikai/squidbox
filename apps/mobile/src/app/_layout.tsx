@@ -268,7 +268,7 @@ const modelKind = singularByParam('kind');
 
 // The main stack: the tabs, the screens pushed over them, and the sheets. `(main)` holds what opens
 // from the app itself; the top-level groups are sheets with steps that hold their own copies of
-// shared screens (`(main,new-post,compare,editor,send)/post/…`), which Expo Router opens inside the sheet they
+// shared screens (`(main,new-post,compare,editor,send,add-contacts)/post/…`), which Expo Router opens inside the sheet they
 // are opened from.
 function RootStack() {
   return (
@@ -283,7 +283,7 @@ function RootStack() {
       <Stack.Screen name="(main)/add-channel" options={SHEET_OPTIONS} />
       <Stack.Screen name="(main)/(chat)" options={SHEET_OPTIONS} />
       <Stack.Screen name="(main)/add-to-contact-list" options={SHEET_OPTIONS} />
-      <Stack.Screen name="(main)/add-contacts" options={SHEET_OPTIONS} />
+      <Stack.Screen name="(add-contacts)" options={SHEET_OPTIONS} />
       <Stack.Screen name="(main)/album-tags" options={SHEET_OPTIONS} />
       <Stack.Screen name="(main)/pin-contact-list" options={SHEET_OPTIONS} />
       <Stack.Screen name="(new-post)" options={SHEET_OPTIONS} />

@@ -12,6 +12,7 @@ import UserMessage from './UserMessage';
 import { type AssistantChatMessage, type ChatMessage, type ChatSeed, canUseFor, isReply } from './chatSessions';
 import promptSeed from './promptSeed';
 import type { LiveChat } from './useChatSession';
+import useOpenChatContact from './useOpenChatContact';
 import usePostChat, { type PostChatState } from './usePostChat';
 import useWritingModelName from './useWritingModelName';
 import usedNote from './usedNote';
@@ -71,6 +72,7 @@ function PostChat({ chat, assets, tagging, mentions, send, moreLikeThis, retry, 
   const navigation = useNavigation();
   const haptics = useHaptics();
   const buttons = usePromptButtons();
+  const openMentionedContact = useOpenChatContact();
   // What waits in the composer: a new `key` remounts it with the prompt a button put there.
   const [seed, setSeed] = useState<{ key: number; turn: ChatSeed | undefined }>({ key: 0, turn: undefined });
   const isAiAdmin = useHasFeature('ai_admin');
@@ -235,6 +237,7 @@ function PostChat({ chat, assets, tagging, mentions, send, moreLikeThis, retry, 
               onRetry={message === last ? retry : null}
               onMoreLikeThis={isLive ? moreLikeThisFor(target) : null}
               onUse={target !== null && canUseFor(chat, target) ? handleUse : null}
+              onPressMention={openMentionedContact}
               usedNote={
                 message.usedOption === null || target === null ? null : usedNote(message.usedOption, postNumber(target))
               }
