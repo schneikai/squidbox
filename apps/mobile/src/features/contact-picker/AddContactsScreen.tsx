@@ -5,6 +5,7 @@ import { SectionList, type SectionListRenderItemInfo, StyleSheet, View } from 'r
 import confirmRemoveFromAlbumPhotos from './confirmRemoveFromAlbumPhotos';
 import readAddContactsSeed, { type AddContactsSeed, type AddContactsTarget } from './readAddContactsSeed';
 
+import Button from '@/components/Button';
 import EditSheetHeader from '@/components/EditSheetHeader';
 import EmptyState from '@/components/EmptyState';
 import ModalSheet from '@/components/ModalSheet';
@@ -179,6 +180,8 @@ const PickRow = memo(function PickRow({ contact, isSelected, onToggle, isFirst, 
         contact={contact}
         onPress={() => onToggle(contact.id)}
         isSelected={isSelected}
+        // Preview of the look only: the ⓘ opens nothing yet.
+        trailing={<Button icon="info" size="small" accessibilityLabel={`About ${contact.name}`} onPress={() => {}} />}
         isFirst={isFirst}
         isLast={isLast}
       />

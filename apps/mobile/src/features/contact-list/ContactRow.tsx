@@ -89,7 +89,16 @@ function ContactRow({ contact, trailing, onPress, onLongPress, isSelected, isFir
               avatar
             )
           }
-          trailing={canFavorite ? trailing : <SelectIndicator isSelected={isSelected} />}
+          trailing={
+            canFavorite ? (
+              trailing
+            ) : (
+              <>
+                {trailing}
+                <SelectIndicator isSelected={isSelected} />
+              </>
+            )
+          }
           hasChevron={canFavorite}
           size="small"
         >
