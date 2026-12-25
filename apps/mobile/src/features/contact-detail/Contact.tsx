@@ -38,7 +38,7 @@ type ContactProps = { contact: schema.ContactRow };
 // A contact's page, read-only: its avatar (a double tap toggles the favorite), name and the line
 // under it, its note, the handles that hold something (a tap opens the profile, or a WhatsApp chat for
 // the phone), its places and the lists it is in, then the photos, albums and posts it is on. The
-// header's pill holds two icon buttons: the heart and Edit (Edit contact, a draft sheet, or pushed
+// header's pill holds the heart and Edit, a text button like a sheet's Save (it opens Edit contact, a draft sheet, or pushed
 // inside the sheet the page is in, which also deletes the contact). What is empty is left out: the
 // handles, the note, and the Locations, Lists, Photos, Albums and Posts sections.
 export default function Contact({ contact }: ContactProps) {
@@ -77,9 +77,9 @@ export default function Contact({ contact }: ContactProps) {
               accessibilityLabel={contact.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             />
             <Button
-              icon="edit"
+              variant="primary"
+              label="Edit"
               onPress={() => router.navigate(`/contact/${contact.id}/edit`)}
-              accessibilityLabel="Edit"
             />
           </>
         }
