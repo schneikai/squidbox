@@ -217,11 +217,14 @@ encrypted.
 
 ### [ ] Keep downloading in the background
 
-Share downloads the full-size files first (`utils/assets/files/useRunWithAssetFiles.ts`,
-`File.downloadFileAsync` in `utils/cloud-api/assets/downloadAssetFileAsync.ts`) only while the app
-is open, so the progress overlay asks to keep Squidbox open. A large video takes minutes. A
-background `URLSession` download (a native module, or a library that wraps one) would let it finish
-while the user switches apps.
+Share's downloads now run on in the background (`utils/cloud-api/assets/downloadAssetFileAsync.ts`),
+with a "Ready to share" state on return. What's left:
+
+- **Phase 2:** one local notification when a backgrounded share is ready (expo-notifications with
+  `enableRemoteNotifications: false`, provisional permission). Needs a new dev client and App build.
+- **Phase 3,** only if device tests show iOS ends Squidbox mid-download: reattach the background
+  session after a termination (our own module or an expo-file-system patch). Today the finished
+  files are lost, and the next Share downloads them again.
 
 ## Design
 

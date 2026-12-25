@@ -44,7 +44,8 @@ const api = vi.hoisted(() => ({ post: async (..._args: unknown[]): Promise<unkno
 vi.mock('../src/utils/cloud-api/api', () => ({ default: api }));
 
 const { bootLibrary } = await import('../src/library/bootLibrary');
-const { closeLibrary, getLibrary, librarySweepsSettled, openLibraryId } = await import('../src/library/current');
+const { closeLibrary, getLibrary, libraryClosedSignal, librarySweepsSettled, openLibraryId } =
+  await import('../src/library/current');
 const { resumeMerges } = await import('../src/library/mergeRun');
 const { getRegistry, loadRegistry, updateLibrary } = await import('../src/library/registry');
 const {
@@ -127,6 +128,16 @@ describe('switching libraries with the session', () => {
     expect(getLibrary().id).toBe('squidbox');
     expect(libraryIds()).toEqual(['squidbox']);
     expect(store.session).toEqual({ ...sessionOf('A'), tokens: null });
+  });
+
+  it('closing a library aborts its signal, and the next library gets a fresh one', async () => {
+    await loadRegistry(async () => ({ libraries: [] }));
+    await open(null);
+    const deviceLibraryClosed = libraryClosedSignal();
+
+    await signIn(sessionOf('A'));
+    expect(deviceLibraryClosed.aborted).toBe(true);
+    expect(libraryClosedSignal().aborted).toBe(false);
   });
 
   it('signs in as A, switches to B, and comes back to A with everything intact', async () => {

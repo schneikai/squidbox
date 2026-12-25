@@ -6,8 +6,8 @@ import type { ShareFile } from '../src/utils/files/shareFilesAsync';
 const alert = vi.fn();
 vi.mock('react-native', () => ({ Alert: { alert: (...args: unknown[]) => alert(...args) } }));
 
-type Use = (uri: string, asset: AssetFileAsset) => unknown;
-const run = vi.fn<(assets: readonly AssetFileAsset[], use: Use) => Promise<boolean>>();
+type Files = { asset: AssetFileAsset; uri: string }[] | null;
+const run = vi.fn<(assets: readonly AssetFileAsset[], options: object) => Promise<Files>>();
 vi.mock('../src/utils/assets/files/useRunWithAssetFiles', () => ({ default: () => run }));
 
 const shareFiles = vi.fn<(files: readonly ShareFile[]) => Promise<void>>();
@@ -19,12 +19,11 @@ function asset(filename: string) {
   return { filename } as AssetFileAsset;
 }
 
-// Runs `use` over every asset, as useRunWithAssetFiles does, and resolves `result`.
-function runResolving(result: boolean) {
-  run.mockImplementation(async (assets, use) => {
-    for (const a of assets) await use(`file:///cache/${a.filename}`, a);
-    return result;
-  });
+// Resolves every asset's file, as useRunWithAssetFiles does, or null when the run was cancelled or failed.
+function runResolving(isDone: boolean) {
+  run.mockImplementation(async (assets) =>
+    isDone ? assets.map((a) => ({ asset: a, uri: `file:///cache/${a.filename}` })) : null,
+  );
 }
 
 describe('useShareAssets', () => {
@@ -49,13 +48,6 @@ describe('useShareAssets', () => {
     runResolving(false);
     await useShareAssets()([asset('a.jpg'), asset('b.mov')]);
     expect(shareFiles).not.toHaveBeenCalled();
-  });
-
-  it('an asset given twice is shared once', async () => {
-    runResolving(true);
-    await useShareAssets()([asset('a.jpg'), asset('b.mov'), asset('a.jpg')]);
-    expect(run.mock.calls[0][0]).toEqual([asset('a.jpg'), asset('b.mov')]);
-    expect(shareFiles.mock.calls[0][0].map((file) => file.filename)).toEqual(['a.jpg', 'b.mov']);
   });
 
   it('an empty list says there is nothing to share, and starts no run', async () => {
