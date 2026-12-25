@@ -38,12 +38,13 @@ export type ContactSummary = Pick<schema.ContactRow, 'id' | 'isFavorite' | 'avat
   listNames?: string[];
 };
 
-// The names of the live lists a contact is in and, with `withTagged`, Tagged when it is on a photo still there (the
-// built-in list's rule, as in the `tagged` scope), by name, as a JSON array.
-const listNames = (withTagged: boolean) =>
+// The names of the live lists a contact is in but `exceptListId` and, with `withTagged`, Tagged when it is on a photo
+// still there (the built-in list's rule, as in the `tagged` scope), by name, as a JSON array.
+const listNames = (withTagged: boolean, exceptListId: string | null) =>
   sql<string | null>`(select json_group_array(name) from (select l.name as name, l.id as id from contact_list_members m
     join contact_lists l on l.id = m.list_id and l.deleted_at is null
-    where m.contact_id = contacts.id and m.deleted_at is null group by l.id
+    where m.contact_id = contacts.id and m.deleted_at is null ${exceptListId ? sql`and l.id <> ${exceptListId}` : sql``}
+    group by l.id
     ${
       withTagged
         ? sql`union all select 'Tagged', 'tagged' where exists (select 1 from contact_links tl
@@ -82,8 +83,8 @@ export type ContactDescriptor = {
   search?: string;
   // By name ignoring case, or recently added first: to the app, or in a list's scope to that list.
   sort?: ContactSort;
-  // `read`'s rows carry the names of the lists each contact is in (a contact row's pills), Tagged among them
-  // (outside the Tagged scope, where every row would say it).
+  // `read`'s rows carry the names of the lists each contact is in (a contact row's pills), Tagged among them,
+  // but not the list or built-in list of the scope, where every row would say it.
   withLists?: boolean;
 };
 
@@ -167,7 +168,7 @@ export default function contactQuery({
         const ids = await matchedIds(tx);
         const [{ count: total }] = await tx.select({ count: count() }).from(c).where(where(ids));
         const query = tx
-          .select({ ...SUMMARY, listNames: withLists ? listNames(withTagged) : sql<string | null>`null` })
+          .select({ ...SUMMARY, listNames: withLists ? listNames(withTagged, listId) : sql<string | null>`null` })
           .from(c)
           .where(where(ids))
           .orderBy(...order);
