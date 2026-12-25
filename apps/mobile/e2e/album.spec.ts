@@ -202,7 +202,9 @@ test("a name in Add contacts opens the contact's page inside the sheet, and Back
   await expect(save).toBeEnabled();
 
   await page.getByLabel('Open Sam Ridge').click();
-  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Sam Ridge');
+  await expect(
+    page.getByTestId('contact-screen').last().getByRole('heading', { name: 'Sam Ridge', exact: true }),
+  ).toBeVisible();
   await button(page, 'Back').last().click();
 
   await expect(page.getByLabel('Open Sam Ridge')).toBeVisible();
