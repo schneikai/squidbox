@@ -21,19 +21,18 @@ const PARTS: { part: keyof ContactPlace; label: string; placeholder: string }[] 
 ];
 
 /**
- * One place of a contact as a draft sheet: New location (Add) without a `place`, else Edit location (Save),
- * both on once the place has a part set and, for Save, changed. Its City, State and Country offer
+ * One place of a contact as a step of its draft (New contact, Edit contact): New location (Add)
+ * without a `place`, else Edit location (Save), both on once the place has a part set and, for Save, changed. Its City, State and Country offer
  * what the user's contacts have (usePlaceSuggestions), and a known city or state fills the empty
  * parts it implies (autofillPlace); a city known in several places is offered once per place, and
- * picking one sets its state and country. `onSave(place, from)` gets it trimmed, with the place as the sheet
- * opened with it (null for a new one); Remove location, for one being edited, asks first and calls
- * `onRemove(from)`. Both write what the screen around it holds and ask for a sync if that needs one:
- * the sheet asks for none.
+ * picking one sets its state and country. `onSave(place)` gets it trimmed; Remove location, for one
+ * being edited, asks first and calls `onRemove()`. Both change the draft of the contact sheet it is a
+ * step of: the sheet asks for no sync.
  */
 type PlaceEditorProps = {
   place: ContactPlace | string | null | undefined;
-  onSave: (place: ContactPlace, from: ContactPlace | null) => Promise<unknown> | void;
-  onRemove: (from: ContactPlace) => Promise<unknown> | void;
+  onSave: (place: ContactPlace) => void;
+  onRemove: () => void;
 };
 
 export default function PlaceEditor({ place: seed, onSave, onRemove }: PlaceEditorProps) {
@@ -46,7 +45,7 @@ export default function PlaceEditor({ place: seed, onSave, onRemove }: PlaceEdit
     isValid: !!place,
     isDirty: JSON.stringify(place) !== JSON.stringify(initial),
     save: async () => {
-      if (place) await onSave(place, initial);
+      if (place) onSave(place);
     },
     syncsItself: true,
   });
@@ -69,7 +68,7 @@ export default function PlaceEditor({ place: seed, onSave, onRemove }: PlaceEdit
       action: 'Remove',
       destructive: true,
     });
-    if (isConfirmed) await finish(async () => onRemove(initial), "Couldn't remove the location");
+    if (isConfirmed) await finish(async () => onRemove(), "Couldn't remove the location");
   }
 
   return (

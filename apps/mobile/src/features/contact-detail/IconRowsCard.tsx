@@ -17,7 +17,7 @@ type IconRow = {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  /** 'chevron' for a row that opens, or a button (like ×) that sits in a 44 pt slot. */
+  /** 'chevron' for a row that opens, a button (like ×) that sits in a 44 pt slot, or null for none. */
   trailing: 'chevron' | ReactNode;
   /** A mark before the trailing chevron or button (the assistant's sparkle on a place it filled). */
   mark?: ReactNode;
@@ -25,23 +25,26 @@ type IconRow = {
 
 /**
  * A card of rows that each lead with the same icon (a contact's places and lists): a title, an
- * optional detail line under it, a trailing chevron or button, a line under every row inset to the
- * text, and the add row at the card's end (left out without `addLabel`). `twoLine` rows are tall
- * enough for a detail line; one-line rows cut a long title.
+ * optional detail line under it, a trailing chevron or button (or none, read-only), lines between
+ * the rows inset to the text, and the add row at the card's end (left out without `addLabel` and
+ * `onAdd`), with a line above it too. `twoLine` rows are tall enough for a detail line; one-line rows
+ * cut a long title.
  */
 type IconRowsCardProps = {
   icon: IconName;
   rows: readonly IconRow[];
   twoLine?: boolean;
   addLabel?: string;
-  onAdd: () => void;
+  onAdd?: () => void;
 };
 
 export default function IconRowsCard({ icon, rows, twoLine = false, addLabel, onAdd }: IconRowsCardProps) {
+  const hasAddRow = addLabel !== undefined && !!onAdd;
+
   return (
     <Card>
-      {rows.map((row) => {
-        const hasButton = row.trailing !== 'chevron';
+      {rows.map((row, index) => {
+        const hasButton = row.trailing != null && row.trailing !== 'chevron';
         return (
           <View key={row.key}>
             <Pressable
@@ -65,17 +68,16 @@ export default function IconRowsCard({ icon, rows, twoLine = false, addLabel, on
                 {!!row.detail && <Text style={listTextStyles.meta}>{row.detail}</Text>}
               </View>
               {row.mark}
-              {hasButton ? (
-                <IconSlotContext.Provider value>{row.trailing}</IconSlotContext.Provider>
-              ) : (
+              {hasButton && <IconSlotContext.Provider value>{row.trailing}</IconSlotContext.Provider>}
+              {row.trailing === 'chevron' && (
                 <Icon name="chevron-right" size={sizes.iconSmall} color={colors.text.tertiary} />
               )}
             </Pressable>
-            <Divider style={styles.divider} />
+            {(hasAddRow || index < rows.length - 1) && <Divider style={styles.divider} />}
           </View>
         );
       })}
-      {addLabel !== undefined && <AddRow label={addLabel} onPress={onAdd} />}
+      {hasAddRow && <AddRow label={addLabel} onPress={onAdd} />}
     </Card>
   );
 }
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     gap: space.hair,
   },
   title: listTextStyles.title,
-  // Under every row, the line starts at the text, the one above the add row too.
+  // Between the rows, the line starts at the text, the one above the add row too.
   divider: {
     marginLeft: layout.rowInset + sizes.icon + layout.rowLeadingGap,
   },

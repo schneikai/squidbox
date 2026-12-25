@@ -58,4 +58,35 @@ describe('contactsRepository', () => {
 
     expect(await live()).toEqual(['list hikes']);
   });
+
+  it('an edit commits the changed field with the lists the contact joins and leaves', async () => {
+    await contactListMembers.add(db, { listId: 'hikes' }, ['maya'], newId);
+
+    const replaced = await contacts.edit(
+      db,
+      'maya',
+      { fields: { instagramHandle: '@maya.out' }, lists: { added: ['climbs'], removed: ['hikes'] } },
+      newId,
+    );
+
+    expect(replaced).toBeNull();
+    expect(await live()).toEqual(['list climbs']);
+    expect((await db.select().from(schema.contacts))[0]).toMatchObject({ name: 'Maya', instagramHandle: '@maya.out' });
+  });
+
+  it('an edit of a deleted contact writes nothing and says it is gone', async () => {
+    await contacts.deleteContact(db, 'maya');
+    const [before] = await db.select().from(schema.contacts);
+
+    const replaced = await contacts.edit(
+      db,
+      'maya',
+      { fields: { name: 'Maya L.' }, avatarFilename: 'avatar-maya-new.jpg', lists: { added: ['hikes'], removed: [] } },
+      newId,
+    );
+
+    expect(replaced).toBeUndefined();
+    expect((await db.select().from(schema.contacts))[0]).toEqual(before);
+    expect(await live()).toEqual([]);
+  });
 });

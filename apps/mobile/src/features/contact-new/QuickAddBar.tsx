@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import type { NewContactDraftValue } from './NewContactDraftContext';
 import QuickAddCard from './QuickAddCard';
 import contactFromScreenshotAsync from './contactFromScreenshotAsync';
 import filledFrom from './filledFrom';
 import useFillFromLink from './useFillFromLink';
-import useNewContactDraft from './useNewContactDraft';
 
 import Button from '@/components/Button';
 import Note from '@/components/Note';
@@ -14,6 +12,8 @@ import Text from '@/components/Text';
 import FillMark from '@/features/contact-detail/FillMark';
 import { type ContactDraft, HANDLE_FIELDS, contactDraft } from '@/features/contact-detail/contactFields';
 import usePlaceSuggestions from '@/features/contact-detail/usePlaceSuggestions';
+import type { ContactDraftValue } from '@/features/contact-form/ContactDraftContext';
+import useContactDraft from '@/features/contact-form/useContactDraft';
 import useHasFeature from '@/hooks/useHasFeature';
 import { layout } from '@/styles/designTokens';
 import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
@@ -21,7 +21,7 @@ import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
 // What a fill's note says: what it was filled from, and to check the marked fields when it marked any
 // (the name, the handles and the place carry marks; the photo and notes don't).
 const MARKED_FIELDS = new Set<keyof ContactDraft>(['name', 'places', ...HANDLE_FIELDS.map(({ field }) => field)]);
-function noteText(fill: NonNullable<NewContactDraftValue['fill']>): string {
+function noteText(fill: NonNullable<ContactDraftValue['fill']>): string {
   const from = fill.source === 'assistant' ? 'Filled from the screenshot.' : 'Filled from the link.';
   return fill.fields.some((field) => MARKED_FIELDS.has(field)) ? `${from} Check the marked fields.` : from;
 }
@@ -34,7 +34,7 @@ function noteText(fill: NonNullable<NewContactDraftValue['fill']>): string {
  * Undo and marks the fields it filled, both with the sparkle (FillMark).
  */
 export default function QuickAddBar() {
-  const { fillFields, fill, undoFill } = useNewContactDraft();
+  const { fillFields, fill, undoFill } = useContactDraft();
   const hasAssistant = useHasFeature('ai');
   const { knownPlaces } = usePlaceSuggestions();
   const [isReading, setIsReading] = useState(false);

@@ -13,6 +13,5 @@ export default function ContactScreen() {
 
   if (!contact) return null;
 
-  // Keyed: the form is seeded once from the contact it opened with.
-  return <Contact key={contact.id} contact={contact} />;
+  return <Contact contact={contact} />;
 }

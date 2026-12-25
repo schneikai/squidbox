@@ -45,6 +45,49 @@ export async function deleteContact(db: SyncDb, id: string): Promise<void> {
   });
 }
 
+/** What Edit contact's Save writes (ContactsProvider's updateContact). */
+export type ContactEdit = {
+  fields: Partial<ContactRow>;
+  // The new photo's name, null to remove the photo, undefined to leave it.
+  avatarFilename?: string | null;
+  lists: { added: string[]; removed: string[] };
+};
+
+/**
+ * Edits a contact in one transaction: the changed `fields`, its photo name (`avatarFilename`, when
+ * given and not the stored one) and the lists it joins and leaves, from the contact read in the same
+ * write. Resolves to the photo name it replaced (null for none, the same name when it didn't change),
+ * or undefined for a contact that is gone or deleted, which it doesn't write.
+ */
+export async function edit(
+  db: SyncDb,
+  id: string,
+  { fields, avatarFilename, lists }: ContactEdit,
+  newId: () => string,
+): Promise<string | null | undefined> {
+  return db.transaction(async (tx) => {
+    const [contact] = await readByIds(tx, schema.contacts, [id]);
+    if (!contact || contact.deletedAt !== null) return undefined;
+    const changes = {
+      ...fields,
+      ...(avatarFilename !== undefined && avatarFilename !== contact.avatarFilename && { avatarFilename }),
+    };
+    if (Object.keys(changes).length > 0) await repository.update(tx, id, changes);
+    await contactListMembers.addToEach(
+      tx,
+      lists.added.map((listId) => ({ listId })),
+      [id],
+      newId,
+    );
+    await contactListMembers.removeFromEach(
+      tx,
+      lists.removed.map((listId) => ({ listId })),
+      [id],
+    );
+    return contact.avatarFilename;
+  });
+}
+
 /**
  * Brings a deleted contact back where it was, in one transaction: in the lists (those still live)
  * and on the photos, albums and posts its deletion took it from (sync-design §10). An edge removed

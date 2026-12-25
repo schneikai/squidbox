@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import LabelledInputRow, { LABELLED_INPUT_TEXT_INSET } from './LabelledInputRow';
+import LabelledInputRow from './LabelledInputRow';
+import { LABELLED_INPUT_TEXT_INSET } from './LabelledRow';
 import shownSuggestions, { type Suggestion } from './shownSuggestions';
 
 import Chip from '@/components/Chip';

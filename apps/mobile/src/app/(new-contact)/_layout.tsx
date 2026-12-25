@@ -1,13 +1,15 @@
 import SheetStack from '@/components/sheet-route/SheetStack';
-import NewContactDraftProvider from '@/features/contact-new/NewContactDraftProvider';
+import ContactDraftProvider from '@/features/contact-form/ContactDraftProvider';
+import initialContactDraftState from '@/features/contact-form/initialContactDraftState';
 
-// The New contact sheet: the form, and its Lists step pushed inside the sheet, sharing one draft.
+// The New contact sheet: the form, and its Location, Lists and photo crop steps pushed inside the
+// sheet, sharing one draft.
 export const unstable_settings = { anchor: 'new-contact/index' };
 
 export default function NewContactLayout() {
   return (
-    <NewContactDraftProvider>
+    <ContactDraftProvider initial={initialContactDraftState()}>
       <SheetStack />
-    </NewContactDraftProvider>
+    </ContactDraftProvider>
   );
 }

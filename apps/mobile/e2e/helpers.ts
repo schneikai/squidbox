@@ -61,6 +61,21 @@ export async function pickFromSquidbox(page: Page, count: number, from = 0) {
   await picker.waitFor({ state: 'detached' });
 }
 
+// Adds a contact named `name` from Contacts, with an X handle when given, and returns its page,
+// which opens pushed over the tabs.
+export async function addContact(page: Page, name: string, xHandle?: string) {
+  await openTab(page, 'Contacts');
+  await button(page.getByTestId('contacts-screen'), 'Add').click();
+  const sheet = page.getByTestId('new-contact-sheet');
+  await sheet.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+  if (xHandle) await sheet.getByRole('textbox', { name: 'X', exact: true }).fill(xHandle);
+  await button(sheet, 'Add').click();
+  await expect(sheet).toBeHidden();
+  const contact = page.getByTestId('contact-screen');
+  await expect(contact.getByRole('heading', { name, exact: true })).toBeVisible();
+  return contact;
+}
+
 // Runs `action`, which shows an alert, and answers it with `handle(dialog)`
 // (browserDialogs.web.js turns alerts into window.confirm and window.prompt). Waits until it is
 // answered: the alert may come after the action returns.

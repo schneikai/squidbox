@@ -1,4 +1,4 @@
-import type { ContactHandleField, ContactListRecord, ContactPlace, ContactRecord } from '@squidbox/shared';
+import type { ContactListRecord, ContactRecord } from '@squidbox/shared';
 import { createContext } from 'react';
 
 // The children that join a parent and those that leave it (membershipRepository's `change`).
@@ -10,11 +10,12 @@ export type ContactsContextValue = {
     options?: { avatarUri?: string | null; listIds?: string[] },
   ) => Promise<{ contact: ContactRecord; avatarError: unknown }>;
   toggleFavoriteContact: (id: string) => Promise<void>;
-  // Stores a handle the user typed for a contact (storedHandle); an empty one changes nothing.
-  setContactHandle: (id: string, field: ContactHandleField, typed: string) => Promise<void>;
-  setAvatarAsync: (id: string, sourceUri: string) => Promise<void>;
-  removeAvatar: (id: string) => Promise<void>;
-  changePlace: (id: string, from: ContactPlace | null, to: ContactPlace | null) => Promise<void>;
+  // Edit contact's Save: the changed fields, the photo (a uri for a new one, null to remove it,
+  // undefined to leave it) and the lists the contact joins and leaves, in one write.
+  updateContact: (
+    id: string,
+    edit: { fields: Partial<ContactRecord>; avatar: string | null | undefined; lists: MembershipChange },
+  ) => Promise<void>;
   setContactDeleted: (id: string) => Promise<void>;
   restoreContact: (id: string) => Promise<void>;
   addList: (name: string) => Promise<ContactListRecord>;

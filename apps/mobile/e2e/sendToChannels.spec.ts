@@ -145,7 +145,7 @@ test("an idea in a copy's composer reads its chip as the contact's handle on tha
   await expect(editor.getByText('@ridgeline.bsky.social', { exact: true })).toHaveCount(2);
 });
 
-test("a copy's chip of a contact without a handle there is yellow until the handle is added on the contact's page it opens inside the sheet, and Send now locks it until it's marked as not sent, the last unsent card sent from the bottom", async ({
+test("a copy's chip of a contact without a handle there is yellow until the handle is added in Edit contact from the contact's page it opens inside the sheet, and Send now locks it until it's marked as not sent, the last unsent card sent from the bottom", async ({
   page,
 }) => {
   await fromPostMenu(page, CHIP_POST, 'Send to channels');
@@ -159,9 +159,14 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   await button(editor, 'Back').click();
 
   await button(card, 'Sam Ridge, no handle').click();
-  // The contact's page, pushed inside the sheet: the handle typed there is kept on the way back.
-  await page.getByRole('textbox', { name: 'Instagram', exact: true }).fill('samridge.pics');
-  await button(page, 'Back').last().click();
+  // The contact's page, pushed inside the sheet: the handle saved in its Edit is kept on the way back.
+  const contact = page.getByTestId('contact-screen').last();
+  await button(contact, 'Edit').click();
+  const edit = page.getByTestId('edit-contact-sheet');
+  await edit.getByRole('textbox', { name: 'Instagram', exact: true }).fill('samridge.pics');
+  await button(edit, 'Save').click();
+  await expect(edit).toBeHidden();
+  await button(contact, 'Back').click();
   await expect(button(card, '@samridge.pics')).toBeVisible();
 
   await fromCardMenu(page, sheet, 'Instagram', 'Send now');

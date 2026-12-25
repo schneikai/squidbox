@@ -27,6 +27,8 @@ export type EditSheetOptions = {
  * Add for a new item (`isNew`) or Save, on while the item `isValid` and, for Save, `isDirty`; it runs
  * `save()` once and closes the sheet, and × closes it. Leaving while `isDirty` asks first
  * (useDiscardGuard; `confirmDiscard()` asks before another action that would drop the changes).
+ * `leave(navigate)` closes the sheet without asking, for a reason that isn't a write (the item is
+ * gone).
  *
  * `finish(write, failure)` is every last write of the sheet (Add/Save, Delete, Duplicate): it runs
  * `write()`, then syncs (unless the store the sheet writes to syncs by itself, `syncsItself`) and
@@ -93,5 +95,5 @@ export default function useEditSheet({
     onCancel: () => navigation.goBack(),
   };
 
-  return { sheetProps, notice, finish, confirmDiscard };
+  return { sheetProps, notice, finish, confirmDiscard, leave };
 }
