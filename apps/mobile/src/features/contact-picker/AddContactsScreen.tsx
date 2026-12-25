@@ -8,6 +8,7 @@ import readAddContactsSeed, { type AddContactsSeed, type AddContactsTarget } fro
 import Button from '@/components/Button';
 import EditSheetHeader from '@/components/EditSheetHeader';
 import EmptyState from '@/components/EmptyState';
+import IconSlotContext from '@/components/IconSlotContext';
 import ModalSheet from '@/components/ModalSheet';
 import ScreenSectionHeader from '@/components/ScreenSectionHeader';
 import SheetSearchField from '@/components/SheetSearchField';
@@ -181,7 +182,12 @@ const PickRow = memo(function PickRow({ contact, isSelected, onToggle, isFirst, 
         onPress={() => onToggle(contact.id)}
         isSelected={isSelected}
         // Preview of the look only: the ⓘ opens nothing yet.
-        trailing={<Button icon="info" size="small" accessibilityLabel={`About ${contact.name}`} onPress={() => {}} />}
+        trailing={
+          // A full 44 pt slot: its own tap area, apart from the row's, and a step from the circle.
+          <IconSlotContext.Provider value>
+            <Button icon="info" accessibilityLabel={`About ${contact.name}`} onPress={() => {}} />
+          </IconSlotContext.Provider>
+        }
         isFirst={isFirst}
         isLast={isLast}
       />
