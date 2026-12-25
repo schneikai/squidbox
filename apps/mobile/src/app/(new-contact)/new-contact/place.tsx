@@ -1,1 +1,1 @@
-export { default } from '@/features/contact-new/NewContactPlaceScreen';
+export { default } from '@/features/contact-form/ContactPlaceStepScreen';

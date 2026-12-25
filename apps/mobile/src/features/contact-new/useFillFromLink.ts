@@ -4,10 +4,10 @@ import { Alert, Platform } from 'react-native';
 
 import filledFrom from './filledFrom';
 import useClipboardXLink from './useClipboardXLink';
-import useNewContactDraft from './useNewContactDraft';
 
 import type { ContactDraft } from '@/features/contact-detail/contactFields';
-import usePlaceSuggestions from '@/features/contact-detail/usePlaceSuggestions';
+import useContactDraft from '@/features/contact-form/useContactDraft';
+import usePlaceSuggestions from '@/features/contact-form/usePlaceSuggestions';
 import readContactFromLinkAsync from '@/utils/cloud-api/ai/readContactFromLinkAsync';
 import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
 
@@ -24,7 +24,7 @@ export default function useFillFromLink(onScreenshot: () => void): {
   isReading: boolean;
   fillFromLinkAsync: () => Promise<void>;
 } {
-  const { fillFields } = useNewContactDraft();
+  const { fillFields } = useContactDraft();
   const { readAsync } = useClipboardXLink();
   const { knownPlaces } = usePlaceSuggestions();
   const [isReading, setIsReading] = useState(false);

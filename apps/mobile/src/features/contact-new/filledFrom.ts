@@ -7,10 +7,10 @@ import {
   handleKey,
 } from '@squidbox/shared';
 
-import autofillPlace from '@/features/contact-detail/autofillPlace';
 import type { ContactDraft } from '@/features/contact-detail/contactFields';
-import mostUsed from '@/features/contact-detail/mostUsed';
-import samePlaceText from '@/features/contact-detail/samePlaceText';
+import autofillPlace from '@/features/contact-form/autofillPlace';
+import mostUsed from '@/features/contact-form/mostUsed';
+import samePlaceText from '@/features/contact-form/samePlaceText';
 import storedPlace from '@/utils/contacts/storedPlace';
 
 /**

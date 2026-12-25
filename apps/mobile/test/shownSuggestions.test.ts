@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import citySuggestions from '../src/features/contact-detail/citySuggestions';
-import mostUsed from '../src/features/contact-detail/mostUsed';
-import shownSuggestions from '../src/features/contact-detail/shownSuggestions';
+import citySuggestions from '../src/features/contact-form/citySuggestions';
+import mostUsed from '../src/features/contact-form/mostUsed';
+import shownSuggestions from '../src/features/contact-form/shownSuggestions';
 
 const CITIES = ['São Paulo', 'São Luís', 'Salvador', 'Düsseldorf', 'Lisbon'].map((text) => ({ text }));
 const texts = (suggestions: { text: string }[]) => suggestions.map(({ text }) => text);

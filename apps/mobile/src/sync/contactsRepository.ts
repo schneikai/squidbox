@@ -6,10 +6,13 @@ import * as schema from './db/schema';
 import type { ContactRow } from './db/schema';
 import type { SyncDb } from './db/types';
 import { inJson } from './inJson';
-import { contactLinks, contactListMembers } from './membershipRepository';
+import { contactLinks, contactListMembers, type MembershipChange } from './membershipRepository';
 import { readByIds } from './readByIds';
 import { makeRepository } from './repository';
 import { saveRecords } from './saveRecords';
+
+import type { PlaceEdit } from '@/utils/contacts/placeEdits';
+import placesChanged from '@/utils/contacts/placesChanged';
 
 const repository = makeRepository('contacts', schema.contacts);
 
@@ -42,6 +45,56 @@ export async function deleteContact(db: SyncDb, id: string): Promise<void> {
     });
     await contactListMembers.tombstoneWhere(tx, { contactId: id }, deletedAt);
     await contactLinks.tombstoneWhere(tx, { contactId: id }, deletedAt);
+  });
+}
+
+/** What Edit contact's Save writes (ContactsProvider's updateContact). */
+export type ContactEdit = {
+  fields: Partial<Omit<ContactRow, 'places'>>;
+  // The draft's place edits (placeEdits), replayed onto the places as stored then.
+  places?: PlaceEdit[];
+  // The new photo's name, null to remove the photo, undefined to leave it.
+  avatarFilename?: string | null;
+  lists: MembershipChange;
+};
+
+/**
+ * Edits a contact in one transaction: the changed `fields`, its `places` edits (each replayed onto the
+ * places read in the same write, placesChanged, so a place another device added meanwhile stays), its
+ * photo name (`avatarFilename`, when given and not the stored one) and the lists it joins and leaves,
+ * from the contact read in the same write. Resolves to the photo name it replaced (null when it replaced none), or undefined for a
+ * contact that is gone or deleted, which it doesn't write.
+ */
+export async function edit(
+  db: SyncDb,
+  id: string,
+  { fields, places, avatarFilename, lists }: ContactEdit,
+  newId: () => string,
+): Promise<string | null | undefined> {
+  return db.transaction(async (tx) => {
+    const [contact] = await readByIds(tx, schema.contacts, [id]);
+    if (!contact || contact.deletedAt !== null) return undefined;
+    const isPhotoReplaced = avatarFilename !== undefined && avatarFilename !== contact.avatarFilename;
+    const changes = {
+      ...fields,
+      ...(places?.length && {
+        places: places.reduce((stored, { from, to }) => placesChanged(stored, from, to), contact.places),
+      }),
+      ...(isPhotoReplaced && { avatarFilename }),
+    };
+    if (Object.keys(changes).length > 0) await repository.update(tx, id, changes);
+    await contactListMembers.addToEach(
+      tx,
+      lists.added.map((listId) => ({ listId })),
+      [id],
+      newId,
+    );
+    await contactListMembers.removeFromEach(
+      tx,
+      lists.removed.map((listId) => ({ listId })),
+      [id],
+    );
+    return isPhotoReplaced ? contact.avatarFilename : null;
   });
 }
 

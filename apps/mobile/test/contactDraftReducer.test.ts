@@ -1,25 +1,25 @@
 import { type ContactRead, emptyContactRead } from '@squidbox/shared';
 import { describe, expect, it } from 'vitest';
 
+import contactDraftReducer, {
+  type ContactDraftAction,
+  type ContactDraftState,
+} from '../src/features/contact-form/contactDraftReducer';
+import initialContactDraftState from '../src/features/contact-form/initialContactDraftState';
 import filledFrom from '../src/features/contact-new/filledFrom';
-import initialNewContactDraftState from '../src/features/contact-new/initialNewContactDraftState';
-import newContactDraftReducer, {
-  type NewContactDraftAction,
-  type NewContactDraftState,
-} from '../src/features/contact-new/newContactDraftReducer';
 
 const read = (fields: Partial<ContactRead>): ContactRead => ({ ...emptyContactRead(), ...fields });
-const run = (actions: NewContactDraftAction[], state = initialNewContactDraftState()): NewContactDraftState =>
-  actions.reduce(newContactDraftReducer, state);
+const run = (actions: ContactDraftAction[], state = initialContactDraftState()): ContactDraftState =>
+  actions.reduce(contactDraftReducer, state);
 const PHOTO = 'data:image/jpeg;base64,AAAA';
-const fill = (fields: Partial<ContactRead>, photoUri?: string): NewContactDraftAction => ({
+const fill = (fields: Partial<ContactRead>, photoUri?: string): ContactDraftAction => ({
   type: 'fill',
   source: 'link',
   fieldsFor: (draft) => filledFrom(read(fields), draft),
   photoUri,
 });
 
-describe('newContactDraftReducer', () => {
+describe('contactDraftReducer', () => {
   it('fills against the draft as it is when the reading lands, so Undo brings back what was typed meanwhile', () => {
     const reading = read({ name: 'Maya Lund', city: 'Squamish', country: 'Canada' });
     // Tapped on an empty draft; the name and a place are typed while the screenshot is read.
@@ -33,7 +33,7 @@ describe('newContactDraftReducer', () => {
       { city: 'Squamish', state: '', country: 'Canada' },
       { city: 'Lisbon', state: '', country: 'Portugal' },
     ]);
-    const undone = newContactDraftReducer(filled, { type: 'undoFill' });
+    const undone = contactDraftReducer(filled, { type: 'undoFill' });
     expect(undone.draft.name).toBe('Maya');
     expect(undone.draft.places).toEqual([{ city: 'Lisbon', state: '', country: 'Portugal' }]);
   });
@@ -51,7 +51,7 @@ describe('newContactDraftReducer', () => {
   it('keeps a photo picked before the fill, and its own photo out', () => {
     const filled = run([{ type: 'avatar', uri: 'file:///picked.jpg' }, fill({ name: 'Maya' }, PHOTO)]);
     expect(filled.avatarUri).toBe('file:///picked.jpg');
-    expect(newContactDraftReducer(filled, { type: 'undoFill' }).avatarUri).toBe('file:///picked.jpg');
+    expect(contactDraftReducer(filled, { type: 'undoFill' }).avatarUri).toBe('file:///picked.jpg');
   });
 
   it('undoes only the fields still as filled', () => {
@@ -71,5 +71,11 @@ describe('newContactDraftReducer', () => {
       { type: 'undoFill' },
     ]);
     expect(undone.avatarUri).toBe('file:///picked.jpg');
+  });
+
+  it('a fill in a draft keeps its lists, its stored photo and its seed', () => {
+    const seeded = initialContactDraftState({ name: 'Maya', avatarFilename: 'avatar-c1-a.jpg' }, ['hikes']);
+    const filled = run([fill({ name: 'Maya Lindqvist' }), { type: 'undoFill' }], seeded);
+    expect(filled).toMatchObject({ listIds: ['hikes'], avatarFilename: 'avatar-c1-a.jpg', seed: seeded.seed });
   });
 });

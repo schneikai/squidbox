@@ -7,7 +7,7 @@ import Card from '@/components/Card';
 import Divider from '@/components/Divider';
 import Text from '@/components/Text';
 import ContactAvatar from '@/features/contact-avatar/ContactAvatar';
-import DuplicateDot from '@/features/contact-detail/DuplicateDot';
+import DuplicateDot from '@/features/contact-form/DuplicateDot';
 import { colors, layout, sizes, space, textStyles } from '@/styles/designTokens';
 
 const PADDING_X = layout.cardInset;

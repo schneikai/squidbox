@@ -13,6 +13,7 @@ describe('contactsRepository', () => {
   let n: number;
   const newId = () => `edge-${++n}`;
   const PHOTO = { targetType: 'asset', targetId: 'photo-1' };
+  const NO_LISTS = { added: [], removed: [] };
 
   beforeEach(async () => {
     vi.spyOn(Date, 'now').mockReturnValue(5_000); // every write in one millisecond, as on a fast phone
@@ -57,5 +58,47 @@ describe('contactsRepository', () => {
     await contacts.restore(db, 'maya');
 
     expect(await live()).toEqual(['list hikes']);
+  });
+
+  it('an edit commits the changed field with the lists the contact joins and leaves', async () => {
+    await contactListMembers.add(db, { listId: 'hikes' }, ['maya'], newId);
+
+    const replaced = await contacts.edit(
+      db,
+      'maya',
+      { fields: { instagramHandle: '@maya.out' }, lists: { added: ['climbs'], removed: ['hikes'] } },
+      newId,
+    );
+
+    expect(replaced).toBeNull();
+    expect(await live()).toEqual(['list climbs']);
+    expect((await db.select().from(schema.contacts))[0]).toMatchObject({ name: 'Maya', instagramHandle: '@maya.out' });
+  });
+
+  it("an edit's place edits land on the places as stored then, keeping one added meanwhile", async () => {
+    const squamish = { city: 'Squamish', state: 'British Columbia', country: 'Canada' };
+    const lisbon = { city: 'Lisbon', state: '', country: 'Portugal' };
+    const whistler = { city: 'Whistler', state: '', country: '' };
+    await contacts.update(db, 'maya', { places: [squamish, lisbon] }); // Lisbon from another device
+
+    await contacts.edit(db, 'maya', { fields: {}, places: [{ from: squamish, to: whistler }], lists: NO_LISTS }, newId);
+
+    expect((await db.select().from(schema.contacts))[0]?.places).toEqual([whistler, lisbon]);
+  });
+
+  it('an edit of a deleted contact writes nothing and says it is gone', async () => {
+    await contacts.deleteContact(db, 'maya');
+    const [before] = await db.select().from(schema.contacts);
+
+    const replaced = await contacts.edit(
+      db,
+      'maya',
+      { fields: { name: 'Maya L.' }, avatarFilename: 'avatar-maya-new.jpg', lists: { added: ['hikes'], removed: [] } },
+      newId,
+    );
+
+    expect(replaced).toBeUndefined();
+    expect((await db.select().from(schema.contacts))[0]).toEqual(before);
+    expect(await live()).toEqual([]);
   });
 });

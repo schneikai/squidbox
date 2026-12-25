@@ -9,6 +9,9 @@ import type { SyncDb } from './db/types';
 import { inJson } from './inJson';
 import { saveRecords } from './saveRecords';
 
+/** The children that join a parent and those that leave it (`change`). */
+export type MembershipChange = { added: string[]; removed: string[] };
+
 type Parent = Record<string, string>;
 
 // How many parents addToEach reads the edges of in one statement.
@@ -124,12 +127,7 @@ export function makeMembershipRepository(
      * the parent's edges of those children, in one transaction. Only what the user changed is
      * written: a child another device added or removed meanwhile keeps that change.
      */
-    async change(
-      db: SyncDb,
-      parent: Parent,
-      { added, removed }: { added: string[]; removed: string[] },
-      newId: () => string,
-    ): Promise<void> {
+    async change(db: SyncDb, parent: Parent, { added, removed }: MembershipChange, newId: () => string): Promise<void> {
       if (added.length === 0 && removed.length === 0) return;
       await db.transaction(async (tx) => {
         const edges = await read(tx, and(isParent(parent), inJson(t[childField], [...added, ...removed])));
