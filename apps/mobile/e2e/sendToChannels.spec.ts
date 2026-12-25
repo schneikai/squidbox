@@ -152,10 +152,12 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   const sheet = sendSheet(page);
   const card = copyCard(sheet, 'Instagram');
   await expect(button(card, 'Sam Ridge, no handle')).toHaveCSS('background-color', WARNING_FILL);
+  await expect(card.getByText('Missing handle', { exact: true })).toBeVisible();
   await tapCard(sheet, 'Instagram');
   const editor = page.getByTestId('channel-copy-editor');
-  // Yellow in its composer too.
+  // Yellow in its composer too, with a note saying what that means.
   await expect(button(postText(editor), 'Sam Ridge')).toHaveCSS('background-color', WARNING_FILL);
+  await expect(editor.getByText('Missing handle. Tap the name to add one.', { exact: true })).toBeVisible();
   await button(editor, 'Back').click();
 
   await button(card, 'Sam Ridge, no handle').click();
@@ -168,6 +170,7 @@ test("a copy's chip of a contact without a handle there is yellow until the hand
   await expect(edit).toBeHidden();
   await button(contact, 'Back').click();
   await expect(button(card, '@samridge.pics')).toBeVisible();
+  await expect(card.getByText('Missing handle', { exact: true })).toBeHidden();
 
   await fromCardMenu(page, sheet, 'Instagram', 'Send now');
   await expect(card.getByText(/^Sent /)).toBeVisible();
