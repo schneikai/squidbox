@@ -7,6 +7,7 @@ import PostCardToolbar, { type PostCardToolbarProps } from './PostCardToolbar';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
 import Text from '@/components/Text';
+import MissingHandleNote from '@/features/channels/MissingHandleNote';
 import textLimit from '@/features/channels/textLimit';
 import type { EditorPostAsset } from '@/features/post-assets-editor/PostAsset';
 import PostAssetsEditor from '@/features/post-assets-editor/PostAssetsEditor';
@@ -55,7 +56,7 @@ type PostCardProps = {
  * being edited (its tray shows), without the keyboard. With `channel` (a copy's) the text's counter
  * ("260 / 280", the text as the channel gets it: textForChannel) follows the text, at its right, while its text is typed in, or while the text is
  * over; the counter and the media line turn red over a limit; the chips of contacts without a handle
- * there are yellow (MentionTextInput), and a tap on one opens its contact's page, where it is added.
+ * there are yellow (MentionTextInput), with a note under the text saying so (MissingHandleNote), and a tap on one opens its contact's page, where it is added.
  */
 export default function PostCard({
   card,
@@ -156,6 +157,7 @@ export default function PostCard({
         )}
       </View>
       {counterNode}
+      <MissingHandleNote missingCount={sent.missing.length} channel={channel} style={styles.note} />
       <PostAssetsEditor
         postId={card.id}
         postAssets={postAssets}
@@ -206,6 +208,10 @@ const styles = StyleSheet.create({
   // Right under the text's end, where the eye is while typing.
   counter: {
     alignSelf: 'flex-end',
+  },
+  // Under the text whose chips it is about, a part's gap away.
+  note: {
+    marginTop: PART_GAP - layout.controlRowSlack,
   },
   // The × lines up with the text's first line.
   remove: {
