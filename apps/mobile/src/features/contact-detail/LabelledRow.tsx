@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, layout, press, scale, sizes, space, textStyles } from '@/styles/designTokens';
+import Text from '@/components/Text';
+import { layout, press, scale, sizes, space } from '@/styles/designTokens';
 
 // Wide enough for "OnlyFans" and "Country"; a larger text size widens it instead of clipping.
 const LABEL_WIDTH = scale(84);
@@ -40,7 +41,9 @@ export default function LabelledRow({
 }: LabelledRowProps) {
   const content = (
     <>
-      <Text style={[textStyles.body, styles.label]}>{label}</Text>
+      <Text variant="reading" style={styles.label}>
+        {label}
+      </Text>
       {children}
     </>
   );
@@ -87,6 +90,5 @@ const styles = StyleSheet.create({
   },
   label: {
     minWidth: LABEL_WIDTH,
-    color: colors.text.primary,
   },
 });

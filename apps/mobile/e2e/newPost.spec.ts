@@ -106,9 +106,10 @@ test("Delete contact in Edit contact inside the editor returns to the editor's d
   const expectNoMoreDialogs = await acceptOnlyDialog(page, () => button(edit, 'Delete contact').click());
 
   await expect(edit).toBeHidden();
+  await expect(page.getByTestId('contact-screen')).toHaveCount(0);
   await expect(editor).toBeVisible();
   await expect(text).toContainText('With ');
-  await expectNoMoreDialogs();
+  expectNoMoreDialogs();
 });
 
 test("a tap on a photo in the editor opens it, and a swipe goes to the post's next photo, not the library's", async ({

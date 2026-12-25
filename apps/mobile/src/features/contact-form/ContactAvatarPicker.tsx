@@ -69,7 +69,7 @@ export default function ContactAvatarPicker({ contact, uri, onPick, onRemove, st
           <MenuOption label="Remove photo" icon="trash" colorPalette="danger" onPress={onRemove} />
         </MenuButton>
       ) : (
-        <Button label={hasPhoto ? 'Change photo' : 'Add photo'} onPress={handlePick} style={styles.link} />
+        <Button label="Add photo" onPress={handlePick} style={styles.link} />
       )}
     </View>
   );

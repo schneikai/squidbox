@@ -4,8 +4,8 @@ import { createContext } from 'react';
 import type { ContactEdit } from '@/sync/contactsRepository';
 import type { MembershipChange } from '@/sync/membershipRepository';
 
-// Edit contact's Save: the changed fields, the photo (a uri for a new one, null to remove it,
-// undefined to leave it) and the lists the contact joins and leaves, in one write.
+// Edit contact's Save: the changed fields, the place edits, the photo (a uri for a new one, null to
+// remove it, undefined to leave it) and the lists the contact joins and leaves, in one write.
 export type ContactUpdate = Omit<ContactEdit, 'avatarFilename'> & { avatar: string | null | undefined };
 
 export type ContactsContextValue = {
@@ -14,7 +14,7 @@ export type ContactsContextValue = {
     options?: { avatarUri?: string | null; listIds?: string[] },
   ) => Promise<{ contact: ContactRecord; avatarError: unknown }>;
   toggleFavoriteContact: (id: string) => Promise<void>;
-  updateContact: (id: string, update: ContactUpdate) => Promise<void>;
+  updateContact: (id: string, update: ContactUpdate) => Promise<{ avatarError: unknown }>;
   setContactDeleted: (id: string) => Promise<void>;
   restoreContact: (id: string) => Promise<void>;
   addList: (name: string) => Promise<ContactListRecord>;

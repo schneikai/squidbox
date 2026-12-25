@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import autofillPlace from '../src/features/contact-detail/autofillPlace';
+import autofillPlace from '../src/features/contact-form/autofillPlace';
 
 const KNOWN = [
   { city: 'Squamish', state: 'British Columbia', country: 'Canada' },

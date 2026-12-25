@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { Text as NativeText, StyleSheet, View } from 'react-native';
 
 import ContactHeroAvatar from './ContactHeroAvatar';
-import ContactMenu from './ContactMenu';
 import ContactPhotosStrip from './ContactPhotosStrip';
 import HandleRowsCard from './HandleRowsCard';
 import PlacesField from './PlacesField';
@@ -24,7 +23,6 @@ import useHaptics from '@/hooks/useHaptics';
 import usePageTitleReveal from '@/hooks/usePageTitleReveal';
 import useContacts from '@/providers/contacts/useContacts';
 import { colors, layout, space, textStyles } from '@/styles/designTokens';
-import listTextStyles from '@/styles/listTextStyles';
 import type * as schema from '@/sync/db/schema';
 import assetQuery from '@/sync/queries/assetQuery';
 import { useLiveQuery } from '@/sync/useLiveQuery';
@@ -39,10 +37,10 @@ type ContactProps = { contact: schema.ContactRow };
 
 // A contact's page, read-only: its avatar (a double tap toggles the favorite), name and the line
 // under it, its note, the handles that hold something (a tap opens the profile, or a WhatsApp chat for
-// the phone), its places and the lists it is in, then the photos, albums and posts it is on. The heart,
-// Edit (Edit contact, a draft sheet, or pushed inside the sheet the page is in) and ⋯ share the
-// header's pill. Empty handles, an empty note and no places are left out; Lists, Photos, Albums
-// and Posts say when they are empty.
+// the phone), its places and the lists it is in, then the photos, albums and posts it is on. The
+// header's pill holds two icon buttons: the heart and Edit (Edit contact, a draft sheet, or pushed
+// inside the sheet the page is in, which also deletes the contact). What is empty is left out: the
+// handles, the note, and the Locations, Lists, Photos, Albums and Posts sections.
 export default function Contact({ contact }: ContactProps) {
   const navigation = useNavigation();
   const haptics = useHaptics();
@@ -79,11 +77,10 @@ export default function Contact({ contact }: ContactProps) {
               accessibilityLabel={contact.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             />
             <Button
-              label="Edit"
-              colorPalette="neutral"
+              icon="edit"
               onPress={() => router.navigate(`/contact/${contact.id}/edit`)}
+              accessibilityLabel="Edit"
             />
-            <ContactMenu contact={contact} afterDelete={() => navigation.goBack()} />
           </>
         }
       />
@@ -113,42 +110,42 @@ export default function Contact({ contact }: ContactProps) {
           </>
         )}
 
-        <ScreenSectionHeader title="Lists" isFlush />
-        {lists?.length ? (
-          <ChipRow>
-            {lists.map((list) => (
-              <Chip
-                key={list.id}
-                label={list.name}
-                icon="list"
-                onPress={() => router.navigate(`/contact-list/${list.id}`)}
-              />
-            ))}
-          </ChipRow>
-        ) : (
-          lists && <Text style={listTextStyles.meta}>Not in a list</Text>
+        {!!lists?.length && (
+          <>
+            <ScreenSectionHeader title="Lists" isFlush />
+            <ChipRow>
+              {lists.map((list) => (
+                <Chip
+                  key={list.id}
+                  label={list.name}
+                  icon="list"
+                  onPress={() => router.navigate(`/contact-list/${list.id}`)}
+                />
+              ))}
+            </ChipRow>
+          </>
         )}
 
-        <ScreenSectionHeader
-          title="Photos"
-          isFlush
-          link={
-            photos && photos.count > photos.rows.length
-              ? { label: `See all ${photos.count}`, onPress: () => router.navigate(`/contact/${contact.id}/photos`) }
-              : undefined
-          }
-        />
-        {photos?.count ? (
-          <ContactPhotosStrip assets={photos.rows} scope={scope} />
-        ) : (
-          photos && <Text style={listTextStyles.meta}>Not on a photo</Text>
+        {!!photos?.count && (
+          <>
+            <ScreenSectionHeader
+              title="Photos"
+              isFlush
+              link={
+                photos.count > photos.rows.length
+                  ? {
+                      label: `See all ${photos.count}`,
+                      onPress: () => router.navigate(`/contact/${contact.id}/photos`),
+                    }
+                  : undefined
+              }
+            />
+            <ContactPhotosStrip assets={photos.rows} scope={scope} />
+          </>
         )}
 
-        <ScreenSectionHeader title="Albums" isFlush />
-        <AssetAlbums scope={scope} emptyText="Not on an album" />
-
-        <ScreenSectionHeader title="Posts" isFlush />
-        <PostRows scope={scope} emptyText="Not on a post" />
+        <AssetAlbums scope={scope} title="Albums" />
+        <PostRows scope={scope} title="Posts" />
       </DetailScrollView>
     </Page>
   );

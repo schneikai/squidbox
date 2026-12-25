@@ -1,6 +1,6 @@
 import { type ContactRecord, parseHandle } from '@squidbox/shared';
 import { Fragment } from 'react';
-import { type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
 import LabelledRow from './LabelledRow';
 import { HANDLE_FIELDS, type HandleFormField } from './contactFields';
@@ -11,9 +11,9 @@ import Card from '@/components/Card';
 import Divider from '@/components/Divider';
 import IconSlotContext from '@/components/IconSlotContext';
 import MenuButton from '@/components/MenuButton';
+import Text from '@/components/Text';
 import MenuOption from '@/components/popup-menu-options/MenuOption';
 import useCopyText from '@/hooks/useCopyText';
-import { colors, textStyles } from '@/styles/designTokens';
 
 /**
  * A contact page's handles and phone number, read-only: a card of the rows (HANDLE_FIELDS) that hold
@@ -61,7 +61,7 @@ export default function HandleRowsCard({ contact, style }: HandleRowsCardProps) 
                 )
               }
             >
-              <Text style={[textStyles.body, styles.value]} numberOfLines={1}>
+              <Text variant="reading" numberOfLines={1} style={styles.value}>
                 {value}
               </Text>
             </LabelledRow>
@@ -75,6 +75,5 @@ export default function HandleRowsCard({ contact, style }: HandleRowsCardProps) 
 const styles = StyleSheet.create({
   value: {
     flex: 1,
-    color: colors.text.primary,
   },
 });

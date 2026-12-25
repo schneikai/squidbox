@@ -1,10 +1,10 @@
 import { CONTACT_LIMITS } from '@squidbox/shared';
 
+import DuplicateDot from './DuplicateDot';
 import LabelledInputRow from './LabelledInputRow';
 import RowMark from './RowMark';
 
 import type { TextInputProps } from '@/components/TextInput';
-import DuplicateDot from '@/features/contact-detail/DuplicateDot';
 import FillMark from '@/features/contact-detail/FillMark';
 import type { HandleFormField } from '@/features/contact-detail/contactFields';
 

@@ -28,6 +28,15 @@ describe('contactDraftChanges', () => {
     });
   });
 
+  it('changed places give the place edits, not the whole places', () => {
+    const whistler = { city: 'Whistler', state: '', country: '' };
+    expect(edited({ type: 'set', field: 'places', value: [whistler] })).toMatchObject({
+      fields: {},
+      places: [{ from: null, to: whistler }],
+      isDirty: true,
+    });
+  });
+
   it('an emptied name is invalid', () => {
     expect(edited({ type: 'set', field: 'name', value: '  ' }).isValid).toBe(false);
   });

@@ -6,8 +6,8 @@ import filledFrom from './filledFrom';
 import useClipboardXLink from './useClipboardXLink';
 
 import type { ContactDraft } from '@/features/contact-detail/contactFields';
-import usePlaceSuggestions from '@/features/contact-detail/usePlaceSuggestions';
 import useContactDraft from '@/features/contact-form/useContactDraft';
+import usePlaceSuggestions from '@/features/contact-form/usePlaceSuggestions';
 import readContactFromLinkAsync from '@/utils/cloud-api/ai/readContactFromLinkAsync';
 import apiErrorMessage from '@/utils/cloud-api/apiErrorMessage';
 

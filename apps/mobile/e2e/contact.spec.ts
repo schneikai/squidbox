@@ -84,5 +84,5 @@ test('Delete contact in Edit contact returns to Contacts without the contact, an
   await expect(page.getByTestId('contact-screen')).toHaveCount(0);
   await expect(contacts.getByText(name, { exact: true })).toHaveCount(0);
   await expect(contacts).toBeVisible();
-  await expectNoMoreDialogs();
+  expectNoMoreDialogs();
 });

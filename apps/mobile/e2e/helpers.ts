@@ -84,23 +84,24 @@ export async function withDialog(page: Page, handle: (dialog: Dialog) => Promise
 }
 
 // Runs `action`, accepts the one alert it shows (withDialog), and returns a check that no other alert
-// came after it. The check waits a moment first: an alert can come once a screen under it is back in
-// focus.
+// came after it, which stops listening. Call the check once the screen that could say more is gone
+// (an alert can come once a screen under the sheet is back in focus).
 export async function acceptOnlyDialog(page: Page, action: () => Promise<void>) {
   const later: string[] = [];
+  const onLater = async (next: Dialog) => {
+    later.push(next.message());
+    await next.dismiss();
+  };
   await withDialog(
     page,
     async (dialog) => {
-      page.on('dialog', async (next) => {
-        later.push(next.message());
-        await next.dismiss();
-      });
+      page.on('dialog', onLater);
       await dialog.accept();
     },
     action,
   );
-  return async () => {
-    await page.waitForTimeout(1000);
+  return () => {
+    page.off('dialog', onLater);
     expect(later).toEqual([]);
   };
 }
