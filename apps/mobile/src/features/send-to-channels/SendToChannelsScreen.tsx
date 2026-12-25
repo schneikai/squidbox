@@ -13,7 +13,7 @@ import ModalSheet from '@/components/ModalSheet';
 import FloatingPrimaryAction from '@/components/floating-bars/FloatingPrimaryAction';
 import MenuOption from '@/components/popup-menu-options/MenuOption';
 import ChannelLogo from '@/features/channels/ChannelLogo';
-import useMentionSheet from '@/features/post-mentions/useMentionSheet';
+import openContact from '@/features/contact-detail/openContact';
 import useMentionedContacts from '@/features/post-mentions/useMentionedContacts';
 import useCloseWhenGone from '@/hooks/useCloseWhenGone';
 import useScreenPadding from '@/hooks/useScreenPadding';
@@ -39,7 +39,6 @@ export default function SendToChannelsScreen() {
   const navigation = useNavigation();
   const read = useLiveQuery((db) => readChannelCopies(db, postId), channelCopiesTables, [postId]);
   const { contactsById, isRead: areContactsRead } = useMentionedContacts(read?.copies.flatMap((copy) => copy.posts));
-  const { onPressMention, sheet } = useMentionSheet(contactsById, { closesSheetForContact: true });
   const { sendNow, sendAll, markNotSent, discardChanges, remove, addBack } = useCopyActions();
   const padding = useScreenPadding('sheet');
   const { paddingBottom: actionPadding } = useScreenPadding('sheet', { bottomBar: true });
@@ -131,7 +130,7 @@ export default function SendToChannelsScreen() {
               <ChannelCopyCard
                 copy={copy}
                 contactsById={contactsById}
-                onPressMention={onPressMention}
+                onPressMention={openContact}
                 onOpen={() => openCopy(copy)}
                 onSendNow={unsent.length > 1 ? () => sendNow(copy) : undefined}
                 onEdit={() => editCopy(copy)}
@@ -144,7 +143,6 @@ export default function SendToChannelsScreen() {
         </ScrollView>
       )}
       {bottomAction && <FloatingPrimaryAction>{bottomAction}</FloatingPrimaryAction>}
-      {sheet}
     </ModalSheet>
   );
 }

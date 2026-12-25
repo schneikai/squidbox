@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import AssetThumbnailLoaderContext, { type AvatarItem } from './AssetThumbnailLoaderContext';
 import createThumbnailQueue from './createThumbnailQueue';
 
+import isAppActive from '@/lib/isAppActive';
 import useOpenLibrary from '@/library/useOpenLibrary';
 import useCloud from '@/providers/cloud/useCloud';
 import { getAvatarUri, hasAvatarAsync } from '@/utils/assets/assetStorage';
@@ -63,7 +64,7 @@ export default function AssetThumbnailLoaderProvider({ children }: AssetThumbnai
     const all = Object.values(queues);
     const subscription = AppState.addEventListener(
       'change',
-      (state) => state === 'active' && all.forEach((queue) => queue.retryFailed()),
+      () => isAppActive() && all.forEach((queue) => queue.retryFailed()),
     );
     return () => {
       subscription.remove();

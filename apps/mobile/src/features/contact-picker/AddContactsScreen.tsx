@@ -40,7 +40,7 @@ const FAVORITES: ContactListChip = { id: 'favorites', name: 'Favorites' };
  * Contacts: the ones on all its photos start ticked, those on some with a dash; Save puts the ticked
  * ones on every photo and, once confirmed, takes the emptied ones off all of them.
  * A chip under the search narrows the contacts to Favorites or to one of the lists (ContactListChips),
- * whose section header picks them all at once (Select all). A contact's avatar opens it, pushed inside the
+ * whose section header picks them all at once (Select all). A contact's name opens it, pushed inside the
  * sheet, so the picks stay.
  */
 export default function AddContactsScreen() {
@@ -230,6 +230,7 @@ const PickRow = memo(function PickRow({ contact, isSelected, onToggle, isFirst, 
         contact={contact}
         onPress={() => onToggle(contact.id)}
         isSelected={isSelected}
+        opensFromName
         isFirst={isFirst}
         isLast={isLast}
       />

@@ -1,4 +1,5 @@
 import type { OpenLibrary } from './current';
+import noLibraryOpenError from './noLibraryOpenError';
 import type { Library } from './registry';
 import useLibrary from './useLibrary';
 
@@ -15,6 +16,6 @@ export type OpenLibraryValue = {
  */
 export default function useOpenLibrary(): OpenLibraryValue {
   const { library, paths } = useLibrary();
-  if (!library || !paths) throw new Error('No library is open (see LibraryGate in app/_layout.tsx).');
+  if (!library || !paths) throw noLibraryOpenError();
   return { library, paths, userId: library.owner.kind === 'account' ? library.owner.userId : null };
 }

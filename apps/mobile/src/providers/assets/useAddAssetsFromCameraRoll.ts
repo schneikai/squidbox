@@ -1,6 +1,6 @@
 import type { AssetRecord } from '@squidbox/shared';
 
-import { openLibraryId } from '@/library/current';
+import { libraryClosedSignal } from '@/library/current';
 import { removeAssetFiles } from '@/library/fs';
 import useOpenLibrary from '@/library/useOpenLibrary';
 import getPickedAssetMetadataAsync from '@/providers/assets/getPickedAssetMetadataAsync';
@@ -20,6 +20,8 @@ export default function useAddAssetsFromCameraRoll({ onStart, onProgress, onFini
   const { paths: library } = useOpenLibrary();
 
   async function addAssetsFromCameraRollAsync(): Promise<AssetRecord[]> {
+    // This screen's library: a sign-in while the picker is up closes it.
+    const libraryClosed = libraryClosedSignal();
     try {
       // The picker only resolves once iOS has exported the picked files, which can take seconds.
       // Starting the progress overlay as the picker opens means it is already showing when the
@@ -58,7 +60,7 @@ export default function useAddAssetsFromCameraRoll({ onStart, onProgress, onFini
           newAssets.push(newAsset);
           onProgress?.((newAssets.length / imagePickerResults.length) * 100);
         }
-        if (openLibraryId() !== library.id) throw new Error('The library changed while the photos were added');
+        if (libraryClosed.aborted) throw new Error('The library changed while the photos were added');
       } catch (e) {
         await removeAssetFiles(newAssets, library);
         throw e;

@@ -292,3 +292,30 @@ test.describe('Post ideas settings', () => {
     });
   });
 });
+
+test("a mention chip in an idea, and in the chat's options, opens the contact's page inside the editor, and Back returns", async ({
+  page,
+  assistant,
+}) => {
+  assistant.chatAnswer = () => ({ reply: '', postOptions: ['Out on the ridge with @[Sam Ridge]'] });
+  // A post of a Weekend walks photo: Sam Ridge is on one of its photos, so he is one of its Mentions.
+  await openTab(page, 'Albums');
+  await page.getByTestId('albums-screen').getByText('Weekend walks', { exact: true }).click();
+  await assetCells(page.getByTestId('album-screen')).first().click();
+  await button(page.getByTestId('asset-screen'), 'More options').click();
+  await page.getByRole('menuitem', { name: 'Create post' }).click();
+  const editor = page.getByTestId('post-editor');
+  const name = page.getByRole('textbox', { name: 'Name', exact: true });
+
+  await button(editor, 'Sam Ridge').first().click();
+  await expect(name).toHaveValue('Sam Ridge');
+  await button(page, 'Back').last().click();
+  await expect(editor).toBeVisible();
+
+  await button(editor, 'Chat').click();
+  const chat = page.getByTestId('post-chat');
+  await button(chat, 'Sam Ridge').first().click();
+  await expect(name).toHaveValue('Sam Ridge');
+  await button(page, 'Back').last().click();
+  await expect(chat).toBeVisible();
+});

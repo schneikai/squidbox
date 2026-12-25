@@ -24,7 +24,10 @@ import { colors, layout, motion, sizes, space } from '@/styles/designTokens';
 // A reasoning model's first drafting turn can take a while: after this, the card says it still works.
 const SLOW_MS = 20_000;
 
-type AssistantMessageProps = Pick<ChatOptionCardProps, 'contactsById' | 'onMoreLikeThis' | 'onUse'> & {
+type AssistantMessageProps = Pick<
+  ChatOptionCardProps,
+  'contactsById' | 'onMoreLikeThis' | 'onUse' | 'onPressMention'
+> & {
   reply: AssistantChatMessage;
   onRetry: (() => void) | null;
   // The line under the options once one was used (usedNote), or null.
@@ -34,17 +37,27 @@ type AssistantMessageProps = Pick<ChatOptionCardProps, 'contactsById' | 'onMoreL
 /**
  * One of the assistant's replies (`reply`, a chat message): a spinner while it's written, what went
  * wrong with Retry (`onRetry`, for the last reply only), or what it says (AssistantBubble) and its
- * options for the post as ChatOptionCards, their chips' contacts from `contactsById`, with `usedNote`
+ * options for the post as ChatOptionCards, their chips' contacts from `contactsById` (a tap on one to `onPressMention`), with `usedNote`
  * under them once one was used.
  */
-function AssistantMessage({ reply, contactsById, onRetry, onMoreLikeThis, onUse, usedNote }: AssistantMessageProps) {
+function AssistantMessage({
+  reply,
+  contactsById,
+  onRetry,
+  onMoreLikeThis,
+  onUse,
+  onPressMention,
+  usedNote,
+}: AssistantMessageProps) {
   if (reply.status === 'loading') return <ThinkingLine />;
 
   if (reply.status === 'error') return <ReplyError error={reply.error} onRetry={onRetry} />;
 
   return (
     <View style={styles.reply}>
-      {!!reply.reply.text && <AssistantBubble value={reply.reply} contactsById={contactsById} />}
+      {!!reply.reply.text && (
+        <AssistantBubble value={reply.reply} contactsById={contactsById} onPressMention={onPressMention} />
+      )}
       {reply.postOptions.map((value, index) => (
         <ChatOptionCard
           key={`${index}:${value.text}`}
@@ -55,6 +68,7 @@ function AssistantMessage({ reply, contactsById, onRetry, onMoreLikeThis, onUse,
           index={index}
           onMoreLikeThis={onMoreLikeThis}
           onUse={onUse}
+          onPressMention={onPressMention}
         />
       ))}
       {usedNote && (

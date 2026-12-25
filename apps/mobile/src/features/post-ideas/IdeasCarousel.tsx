@@ -9,6 +9,7 @@ import Card from '@/components/Card';
 import Icon from '@/components/Icon';
 import OptionCard from '@/components/OptionCard';
 import Text from '@/components/Text';
+import openContact from '@/features/contact-detail/openContact';
 import ChatOptionCard from '@/features/post-chat/ChatOptionCard';
 import ReplyError from '@/features/post-chat/ReplyError';
 import MentionRuns from '@/features/post-mentions/MentionRuns';
@@ -88,7 +89,14 @@ function IdeasCarousel({ run, contactsById, channel, onUse, onMore, onRetry, isB
         item.index === null ? (
           <OptionCard
             key={`${item.replyId}:text`}
-            text={<MentionRuns value={item.value} contactsById={contactsById} channel={channel} />}
+            text={
+              <MentionRuns
+                value={item.value}
+                contactsById={contactsById}
+                channel={channel}
+                onPressMention={openContact}
+              />
+            }
             textSize="small"
             style={styles.card}
           />
@@ -102,6 +110,7 @@ function IdeasCarousel({ run, contactsById, channel, onUse, onMore, onRetry, isB
             index={item.index}
             onMoreLikeThis={null}
             onUse={onUse}
+            onPressMention={openContact}
             isUsed={item.isUsed}
             textSize="small"
             style={styles.card}

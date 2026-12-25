@@ -27,11 +27,13 @@ export type ChatOptionCardProps = Pick<OptionCardProps, 'style' | 'textSize' | '
   index: number;
   onMoreLikeThis: ((value: MentionTextValue) => void) | null;
   onUse: ((replyId: string, index: number) => void) | null;
+  // A tapped chip's contact.
+  onPressMention?: (contactId: string) => void;
 };
 
 /**
- * The option `index` of the reply `replyId`: its text with its mentions (`value`, each a chip that
- * takes no tap: the card has its own buttons) with a copy icon (CopyPostTextButton), ⋯ → More like
+ * The option `index` of the reply `replyId`: its text with its mentions (`value`, each a chip whose
+ * tap goes to `onPressMention`) with a copy icon (CopyPostTextButton), ⋯ → More like
  * this (`onMoreLikeThis(value)`, when given: the chat's, not the tray's), and Use
  * (`onUse(replyId, index)`, when given); once `isUsed` (the tray's), "✓ Used" in place of Use, and
  * the card outlined. style is for layout only.
@@ -44,13 +46,14 @@ function ChatOptionCard({
   index,
   onMoreLikeThis,
   onUse,
+  onPressMention,
   isUsed = false,
   style,
   textSize,
 }: ChatOptionCardProps) {
   return (
     <OptionCard
-      text={<MentionRuns value={value} contactsById={contactsById} channel={channel} />}
+      text={<MentionRuns value={value} contactsById={contactsById} channel={channel} onPressMention={onPressMention} />}
       textSize={textSize}
       isUsed={isUsed}
       style={style}

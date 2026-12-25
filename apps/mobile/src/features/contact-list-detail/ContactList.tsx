@@ -34,8 +34,9 @@ type ContactListProps = { list: schema.ContactListRow } | { builtIn: BuiltInCont
  * A contact list's screen, searchable: a list of the user's (`list`) with its description (edited in
  * Edit list, from the ⋯ menu) and its contacts by name or by when they joined it (the Contacts tab's
  * sort), Add contacts in the header's pill, which is where a contact is taken out of it too; or a
- * built-in one (`builtIn`: Favorites, Tagged, Deleted), its contacts with their lists' pills, sorted
- * as its entry says, where a deleted contact's row restores it.
+ * built-in one (`builtIn`: Favorites, Tagged, Deleted), sorted as its entry says, where a deleted
+ * contact's row restores it. Either way each row has the pills of its contact's other lists, as on the
+ * Contacts tab.
  */
 export default function ContactList(props: ContactListProps) {
   const navigation = useNavigation();
@@ -52,7 +53,7 @@ export default function ContactList(props: ContactListProps) {
     scope: builtIn ? builtIn.scope : { listId: list!.id },
     search,
     sort: sortOrder,
-    withLists: !!builtIn,
+    withLists: true,
   });
   const { rows, count, loadMore } = usePagedQuery(query, 100);
 
