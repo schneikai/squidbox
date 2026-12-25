@@ -157,7 +157,7 @@ export default function PostCard({
         )}
       </View>
       {counterNode}
-      <MissingHandleNote missingCount={sent.missing.length} channel={channel} style={styles.note} />
+      <MissingHandleNote missingCount={sent.missing.length} style={styles.note} />
       <PostAssetsEditor
         postId={card.id}
         postAssets={postAssets}
