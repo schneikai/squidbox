@@ -20,8 +20,8 @@ type PhotoContactsSectionProps = {
 /**
  * The Contacts section of a photo (`assetId`): a chip per contact on it, opening the contact (its ×
  * takes it off, PhotoContactChip), and Add, which opens the Add contacts sheet. Inside a sheet (a
- * photo opened in New post or Compare) it only shows who is on it (ContactChipsSection), never a
- * screen that edits as you type inside a draft. `guardPress` may wrap the presses
+ * photo opened in New post, Compare, the post editor or Send to channels) it only shows who is on it,
+ * each chip opening the contact's page inside the sheet (ContactChipsSection), never a second sheet. `guardPress` may wrap the presses
  * (useDetailsPanelDrag's); `isLive: false` reads them once.
  */
 export default function PhotoContactsSection(props: PhotoContactsSectionProps) {

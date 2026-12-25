@@ -48,7 +48,7 @@ test('a saved post is still in the list after a reload', async ({ page }) => {
   await expect(postCards(page.getByTestId('posts-screen')).filter({ hasText: text })).toBeVisible();
 });
 
-test('typing @ and part of a name suggests the contact, a tap puts its chip in the text, and the saved post shows it', async ({
+test("typing @ and part of a name suggests the contact, a tap puts its chip in the text, the chip opens the contact's page inside the editor and Back returns to the draft, and the saved post shows it", async ({
   page,
 }) => {
   await openTab(page, 'Posts');
@@ -66,6 +66,10 @@ test('typing @ and part of a name suggests the contact, a tap puts its chip in t
   await expect(editor.getByTestId('mention-suggestions')).toBeHidden();
   await text.pressSequentially(after);
 
+  await expectPostText(text, `Out with Maya Lindqvist ${after}`);
+  await button(text, 'Maya Lindqvist').click();
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Maya Lindqvist');
+  await button(page, 'Back').last().click();
   await expectPostText(text, `Out with Maya Lindqvist ${after}`);
   await button(editor, 'Add').click();
   const card = postCards(page.getByTestId('posts-screen')).filter({ hasText: after });
