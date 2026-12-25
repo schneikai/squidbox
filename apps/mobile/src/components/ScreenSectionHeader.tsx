@@ -17,7 +17,8 @@ export type ScreenSectionHeaderProps = {
   isFirst?: boolean;
   size?: ScreenSectionHeaderSize;
 } & ( // One thing at the row's end: a control, or the section's link.
-  { trailing?: ReactNode; link?: undefined } | { link?: { label: string; onPress: () => void }; trailing?: undefined }
+  | { trailing?: ReactNode; link?: undefined }
+  | { link?: { label: string; onPress: () => void; hasChevron?: boolean }; trailing?: undefined }
 );
 
 /**
@@ -27,7 +28,8 @@ export type ScreenSectionHeaderProps = {
  * When trailing is provided the component renders a flex row with the title
  * on the left and the slot on the right: a control, not a text link (the assistant's Tag it). `link` is
  * the section's secondary way on (See all 27, Ignored, All lists): a grey link with › at the row's end, on
- * the title's baseline, never the accent. Every text link beside a section label is a `link`. Over cards it sits a little in from
+ * the title's baseline, never the accent; `hasChevron: false` drops the › for a link that acts here rather than going on
+ * (Select all). Every text link beside a section label is a `link`. Over cards it sits a little in from
  * their edge; `isFlush` lines it up with content that has no card around it.
  * `onTitlePress` makes the title itself a button (the Contacts tab's pinned list's name, which picks
  * what to pin), `titleHint` telling VoiceOver what it does.
@@ -67,7 +69,13 @@ export default function ScreenSectionHeader({
     return (
       <View style={[styles.row, styles.withLink, spacing]}>
         <View style={styles.titleBesideLink}>{titleInRow}</View>
-        <Button label={link.label} size="small" colorPalette="muted" hasChevron onPress={link.onPress} />
+        <Button
+          label={link.label}
+          size="small"
+          colorPalette="muted"
+          hasChevron={link.hasChevron ?? true}
+          onPress={link.onPress}
+        />
       </View>
     );
   }
