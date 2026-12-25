@@ -8,8 +8,8 @@ import postsSentTo from './postsSentTo';
 
 import Page from '@/components/Page';
 import FloatingDetailHeader from '@/components/floating-bars/FloatingDetailHeader';
+import openContact from '@/features/contact-detail/openContact';
 import PostThreadCards from '@/features/post-detail/PostThreadCards';
-import useMentionSheet from '@/features/post-mentions/useMentionSheet';
 import useMentionedContacts from '@/features/post-mentions/useMentionedContacts';
 import useCloseWhenGone from '@/hooks/useCloseWhenGone';
 import useScreenPadding from '@/hooks/useScreenPadding';
@@ -31,7 +31,6 @@ export default function ChannelCopyViewScreen() {
   const { postId, copyId } = useLocalSearchParams<{ postId: string; copyId: string }>();
   const copy = useLiveQuery((db) => readChannelCopy(db, postId, copyId), channelCopiesTables, [postId, copyId]);
   const { contactsById, isRead: areContactsRead } = useMentionedContacts(copy?.posts);
-  const { onPressMention, sheet } = useMentionSheet(contactsById, { closesSheetForContact: true });
   const { paddingTop, paddingBottom } = useScreenPadding('detail');
   useCloseWhenGone(copy, REMOVED);
 
@@ -59,12 +58,11 @@ export default function ChannelCopyViewScreen() {
             post={post}
             contactsById={contactsById}
             channel={channel}
-            onPressMention={onPressMention}
+            onPressMention={openContact}
             opensAssets={false}
           />
         )}
       </ScrollView>
-      {sheet}
     </Page>
   );
 }

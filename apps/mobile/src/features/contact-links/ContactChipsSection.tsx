@@ -1,11 +1,9 @@
-import { router } from 'expo-router';
-
 import Chip from '@/components/Chip';
 import ChipRow from '@/components/ChipRow';
 import ScreenSectionHeader from '@/components/ScreenSectionHeader';
 import ContactAvatar from '@/features/contact-avatar/ContactAvatar';
+import openContact from '@/features/contact-detail/openContact';
 import useContactRows from '@/features/contact-list/useContactRows';
-import useSheetRoute from '@/hooks/useSheetRoute';
 import unguarded, { type GuardPress } from '@/lib/unguarded';
 import type { ContactScope } from '@/sync/queries/contactQuery';
 
@@ -18,9 +16,9 @@ type ContactChipsSectionProps = {
 
 /**
  * A Contacts section that only shows who is in `scope` (on a post's photos, or on a photo opened in
- * a sheet): a chip per contact, opening it, none when no one is. Inside a sheet (New post or
- * Compare) the chips don't open a contact, which opens from the main app, never as a second sheet.
- * `guardPress` may wrap the presses (useDetailsPanelDrag's); `isLive: false` reads them once.
+ * a sheet): a chip per contact, opening its page (inside a sheet, pushed inside it: openContact),
+ * none when no one is. `guardPress` may wrap the presses (useDetailsPanelDrag's); `isLive: false`
+ * reads them once.
  */
 export default function ContactChipsSection({
   scope,
@@ -29,7 +27,6 @@ export default function ContactChipsSection({
   isFlush,
 }: ContactChipsSectionProps) {
   const contacts = useContactRows({ scope }, { isLive });
-  const isInSheet = !!useSheetRoute();
 
   if (!contacts?.length) return null;
 
@@ -42,7 +39,7 @@ export default function ContactChipsSection({
             key={contact.id}
             label={contact.name}
             leading={<ContactAvatar contact={contact} size="chip" />}
-            onPress={isInSheet ? undefined : guardPress(() => router.navigate(`/contact/${contact.id}`))}
+            onPress={guardPress(() => openContact(contact.id))}
           />
         ))}
       </ChipRow>

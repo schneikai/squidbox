@@ -55,7 +55,7 @@ type PostCardProps = {
  * being edited (its tray shows), without the keyboard. With `channel` (a copy's) the text's counter
  * ("260 / 280", the text as the channel gets it: textForChannel) follows the text, at its right, while its text is typed in, or while the text is
  * over; the counter and the media line turn red over a limit; the chips of contacts without a handle
- * there are yellow (MentionTextInput), and a tap on one adds it (useMentionSheet).
+ * there are yellow (MentionTextInput), and a tap on one opens its contact's page, where it is added.
  */
 export default function PostCard({
   card,

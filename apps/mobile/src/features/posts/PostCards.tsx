@@ -10,12 +10,12 @@ import nextCardKey from './draft/nextCardKey';
 
 import ThreadConnector from '@/components/ThreadConnector';
 import NoThreadsNote from '@/features/channels/NoThreadsNote';
+import openContact from '@/features/contact-detail/openContact';
 import type { TextApplier } from '@/features/post-chat/chatSessions';
 import toChatDraftPost from '@/features/post-chat/toChatDraftPost';
 import IdeasTray from '@/features/post-ideas/IdeasTray';
 import useEditorIdeas from '@/features/post-ideas/useEditorIdeas';
 import useMentionContacts from '@/features/post-mentions/useMentionContacts';
-import useMentionSheet from '@/features/post-mentions/useMentionSheet';
 import confirmRemoveAsync from '@/utils/confirmRemoveAsync';
 
 type PostCardsProps = {
@@ -33,8 +33,8 @@ type PostCardsProps = {
 
 /**
  * A post's cards in an editor (`draft`: the post and its thread), its edits going to `dispatch`
- * (cardsReducer): one card per post, joined by a short line, a tapped mention chip showing its
- * contact (useMentionSheet), the card being edited with the
+ * (cardsReducer): one card per post, joined by a short line, a tapped mention chip opening its
+ * contact's page inside the editor's sheet (openContact), the card being edited with the
  * assistant's tray (its own chat about these cards, useEditorIdeas; ideas start on their own only
  * while `startsOnItsOwn`). The first card has the Posted time when `onChangePostedAt` is given (and
  * the cursor with `autoFocusFirst`). With `channel` (a copy for it) every card follows its limits; ⊕
@@ -75,7 +75,6 @@ export default function PostCards({
     [dispatch],
   );
   const contactsById = useMentionContacts();
-  const { onPressMention, sheet } = useMentionSheet(contactsById);
   // The cards as the chat takes them.
   const posts = useMemo(() => cards.map((card) => toChatDraftPost(card.key, card)), [cards]);
   const { sessionId, settings } = useEditorIdeas({ kind, ideas, posts, activeKey, setText, startsOnItsOwn });
@@ -121,7 +120,7 @@ export default function PostCards({
             onAddToThread={hasThreads && index === cards.length - 1 ? addToThread : undefined}
             channel={channel}
             contactsById={contactsById}
-            onPressMention={onPressMention}
+            onPressMention={openContact}
             tray={
               card.key === activeKey
                 ? (style) => (
@@ -140,7 +139,6 @@ export default function PostCards({
           />
         </View>
       ))}
-      {sheet}
     </View>
   );
 }
