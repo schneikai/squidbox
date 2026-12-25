@@ -35,7 +35,7 @@ type ChannelCopyCardProps = {
 /**
  * A post's card for one channel (its stored copy, or an untouched card that shows the post), as a row card: its first post's first picture, the channel's logo
  * and name with the card's ⋯ at its end, its text as the channel gets it (each mention as the contact's handle there, MentionText:
- * a yellow chip for a contact without one, whose name goes out as plain text, with a Missing handle note under the text; a tap on it opens the contact's page, where one is added)
+ * a yellow chip for a contact without one, whose name goes out as plain text, with a Missing handle note under the text until it is sent; a tap on it opens the contact's page, where one is added)
  * and, for a thread it sends, its size on a line of its own (a channel without threads gets only the first post,
  * postsSentTo). Unsent, a tap opens its composer (`onEdit`), and its ⋯ has Send now
  * (unless the sheet's bottom action is its Send now) and Remove; saved in its composer, it says Edited and its ⋯ also has
@@ -94,7 +94,8 @@ export default function ChannelCopyCard({
           {first && (
             <MentionText value={first} contactsById={contactsById} channel={channel} onPressMention={onPressMention} />
           )}
-          <MissingHandleNote missingCount={missingCount} isShort />
+          {/* Sent, it went out as it was: the note was there before Send. */}
+          {!isSent && <MissingHandleNote missingCount={missingCount} isShort />}
           {(threadText || copy.sentAt !== null) && (
             <View>
               {threadText && <Text variant="meta">{threadText}</Text>}
